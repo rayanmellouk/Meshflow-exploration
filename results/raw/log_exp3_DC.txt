@@ -1,0 +1,38 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+56 test meshes
+[D]       none s=1 cfg=1.0 nn med=0.00083 <1e-3=0.577 <merge=0.965 <2e-2=0.997
+[D]       none s=1 cfg=2.0 nn med=0.00072 <1e-3=0.691 <merge=0.995 <2e-2=0.999
+[D]      label s=0.3 cfg=1.0 nn med=0.01207 <1e-3=0.000 <merge=0.223 <2e-2=0.838
+[D]      label s=0.3 cfg=2.0 nn med=0.01219 <1e-3=0.001 <merge=0.218 <2e-2=0.835
+[D] consistent s=0.3 cfg=1.0 nn med=0.00068 <1e-3=0.678 <merge=0.989 <2e-2=0.999
+[D] consistent s=0.3 cfg=2.0 nn med=0.00071 <1e-3=0.703 <merge=0.993 <2e-2=0.998
+[D]      label s=0.5 cfg=1.0 nn med=0.00850 <1e-3=0.002 <merge=0.443 <2e-2=0.962
+[D]      label s=0.5 cfg=2.0 nn med=0.00814 <1e-3=0.002 <merge=0.476 <2e-2=0.967
+[D] consistent s=0.5 cfg=1.0 nn med=0.00067 <1e-3=0.682 <merge=0.970 <2e-2=0.996
+[D] consistent s=0.5 cfg=2.0 nn med=0.00067 <1e-3=0.735 <merge=0.996 <2e-2=0.999
+[D] consistent s=0.75 cfg=1.0 nn med=0.00072 <1e-3=0.651 <merge=0.966 <2e-2=0.997
+[D] consistent s=0.75 cfg=2.0 nn med=0.00075 <1e-3=0.663 <merge=0.989 <2e-2=0.999
+[D] consistent s=1.5 cfg=1.0 nn med=0.00098 <1e-3=0.510 <merge=0.958 <2e-2=0.997
+[D] consistent s=1.5 cfg=2.0 nn med=0.00086 <1e-3=0.590 <merge=0.997 <2e-2=0.999
+[D] consistent s=2 cfg=1.0 nn med=0.00120 <1e-3=0.416 <merge=0.959 <2e-2=0.996
+[D] consistent s=2 cfg=2.0 nn med=0.00103 <1e-3=0.486 <merge=0.995 <2e-2=0.999
+[D] consistent s=3 cfg=1.0 nn med=0.00153 <1e-3=0.322 <merge=0.930 <2e-2=0.995
+[D] consistent s=3 cfg=2.0 nn med=0.00125 <1e-3=0.396 <merge=0.990 <2e-2=0.999
+[C]       none s=1 t0=0.50 steps=25 gap med=0.0242 <merge=0.240 err med=0.0549 any-nn<merge=0.889
+[C]       none s=1 t0=0.80 steps=10 gap med=0.0163 <merge=0.296 err med=0.0356 any-nn<merge=0.841
+[C]       none s=1 t0=0.90 steps=5 gap med=0.0122 <merge=0.345 err med=0.0245 any-nn<merge=0.853
+[C]       none s=1 t0=0.95 steps=3 gap med=0.0087 <merge=0.453 err med=0.0156 any-nn<merge=0.912
+[C]      label s=0.3 t0=0.50 steps=25 gap med=0.0469 <merge=0.006 err med=0.0713 any-nn<merge=0.293
+[C]      label s=0.3 t0=0.80 steps=10 gap med=0.0262 <merge=0.031 err med=0.0379 any-nn<merge=0.509
+[C]      label s=0.3 t0=0.90 steps=5 gap med=0.0162 <merge=0.118 err med=0.0237 any-nn<merge=0.718
+[C]      label s=0.3 t0=0.95 steps=3 gap med=0.0099 <merge=0.347 err med=0.0146 any-nn<merge=0.892
+[C] consistent s=0.3 t0=0.50 steps=12 gap med=0.0240 <merge=0.241 err med=0.0546 any-nn<merge=0.887
+[C] consistent s=0.3 t0=0.80 steps=4 gap med=0.0160 <merge=0.300 err med=0.0349 any-nn<merge=0.842
+[C] consistent s=0.3 t0=0.90 steps=2 gap med=0.0119 <merge=0.354 err med=0.0241 any-nn<merge=0.857
+[C] consistent s=0.3 t0=0.95 steps=1 gap med=0.0085 <merge=0.466 err med=0.0153 any-nn<merge=0.916
+[C] consistent s=2 t0=0.50 steps=33 gap med=0.0242 <merge=0.239 err med=0.0549 any-nn<merge=0.888
+[C] consistent s=2 t0=0.80 steps=17 gap med=0.0164 <merge=0.294 err med=0.0357 any-nn<merge=0.840
+[C] consistent s=2 t0=0.90 steps=9 gap med=0.0124 <merge=0.340 err med=0.0246 any-nn<merge=0.851
+[C] consistent s=2 t0=0.95 steps=5 gap med=0.0088 <merge=0.447 err med=0.0156 any-nn<merge=0.911
+done in 1125s

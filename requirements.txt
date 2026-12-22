@@ -1,0 +1,6 @@
+# CPU-only analysis layer (tables, figures, tests). Python >= 3.10.
+# Tested with Python 3.14, numpy 2.3, matplotlib 3.10; the lower bounds below are not tested.
+# The GPU diagnostics in diagnostics/ have their own environment: see diagnostics/README.md.
+numpy>=1.24
+matplotlib>=3.7
+pytest>=7.4

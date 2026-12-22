@@ -1,0 +1,46 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+56 test meshes
+--- B none
+[B] t=0.50 S_geo=0.92 frac>2=0.05 |J| copy=10.799 other=11.084 self=183.499 sib=76.962 far=9.1842 ideal_ref=3.46
+[B] t=0.80 S_geo=0.97 frac>2=0.07 |J| copy=16.775 other=18.000 self=363.116 sib=134.362 far=14.8656 ideal_ref=5.41
+[B] t=0.90 S_geo=0.93 frac>2=0.04 |J| copy=25.876 other=26.581 self=683.253 sib=244.069 far=19.0693 ideal_ref=9.62
+[B] t=0.95 S_geo=0.94 frac>2=0.03 |J| copy=33.915 other=34.607 self=944.226 sib=340.101 far=22.0499 ideal_ref=18.23
+[B] t=0.98 S_geo=0.91 frac>2=0.04 |J| copy=35.500 other=41.674 self=1300.375 sib=484.077 far=26.2595 ideal_ref=44.18
+--- B lowpass14
+[B] t=0.50 S_geo=0.98 frac>2=0.04 |J| copy=0.193 other=0.201 self=4.324 sib=1.382 far=0.1622 ideal_ref=3.46
+[B] t=0.80 S_geo=0.99 frac>2=0.04 |J| copy=0.298 other=0.289 self=9.400 sib=2.762 far=0.2691 ideal_ref=5.41
+[B] t=0.90 S_geo=0.98 frac>2=0.07 |J| copy=0.435 other=0.471 self=16.964 sib=4.611 far=0.3420 ideal_ref=9.62
+[B] t=0.95 S_geo=0.94 frac>2=0.04 |J| copy=0.605 other=0.676 self=23.142 sib=5.951 far=0.3975 ideal_ref=18.23
+[B] t=0.98 S_geo=0.91 frac>2=0.04 |J| copy=0.738 other=0.818 self=28.541 sib=9.257 far=0.4739 ideal_ref=44.18
+--- B lowpass12
+[B] t=0.50 S_geo=0.99 frac>2=0.06 |J| copy=0.053 other=0.055 self=3.028 sib=0.492 far=0.0459 ideal_ref=3.46
+[B] t=0.80 S_geo=0.96 frac>2=0.03 |J| copy=0.094 other=0.099 self=7.281 sib=0.976 far=0.0783 ideal_ref=5.41
+[B] t=0.90 S_geo=0.94 frac>2=0.03 |J| copy=0.157 other=0.169 self=11.810 sib=1.734 far=0.1057 ideal_ref=9.62
+[B] t=0.95 S_geo=0.97 frac>2=0.04 |J| copy=0.224 other=0.250 self=16.211 sib=2.397 far=0.1352 ideal_ref=18.23
+[B] t=0.98 S_geo=0.96 frac>2=0.04 |J| copy=0.324 other=0.341 self=19.948 sib=3.326 far=0.1658 ideal_ref=44.18
+--- B lowpass10
+[B] t=0.50 S_geo=0.96 frac>2=0.04 |J| copy=0.030 other=0.032 self=2.929 sib=0.352 far=0.0245 ideal_ref=3.46
+[B] t=0.80 S_geo=1.00 frac>2=0.04 |J| copy=0.065 other=0.063 self=7.057 sib=0.762 far=0.0454 ideal_ref=5.41
+[B] t=0.90 S_geo=0.96 frac>2=0.03 |J| copy=0.102 other=0.105 self=11.467 sib=1.401 far=0.0656 ideal_ref=9.62
+[B] t=0.95 S_geo=0.96 frac>2=0.02 |J| copy=0.167 other=0.158 self=15.918 sib=1.923 far=0.0917 ideal_ref=18.23
+[B] t=0.98 S_geo=0.99 frac>2=0.03 |J| copy=0.244 other=0.229 self=19.373 sib=2.583 far=0.1150 ideal_ref=44.18
+--- B lowpass8
+[B] t=0.50 S_geo=0.97 frac>2=0.05 |J| copy=0.026 other=0.027 self=2.935 sib=0.334 far=0.0213 ideal_ref=3.46
+[B] t=0.80 S_geo=0.99 frac>2=0.03 |J| copy=0.058 other=0.059 self=7.028 sib=0.743 far=0.0409 ideal_ref=5.41
+[B] t=0.90 S_geo=0.95 frac>2=0.02 |J| copy=0.095 other=0.096 self=11.527 sib=1.377 far=0.0607 ideal_ref=9.62
+[B] t=0.95 S_geo=0.96 frac>2=0.02 |J| copy=0.162 other=0.150 self=15.755 sib=1.830 far=0.0866 ideal_ref=18.23
+[B] t=0.98 S_geo=0.99 frac>2=0.02 |J| copy=0.223 other=0.215 self=19.382 sib=2.500 far=0.1112 ideal_ref=44.18
+--- B lowpass6
+[B] t=0.50 S_geo=0.97 frac>2=0.05 |J| copy=0.026 other=0.027 self=2.936 sib=0.340 far=0.0211 ideal_ref=3.46
+[B] t=0.80 S_geo=0.99 frac>2=0.03 |J| copy=0.059 other=0.057 self=7.030 sib=0.741 far=0.0405 ideal_ref=5.41
+[B] t=0.90 S_geo=0.95 frac>2=0.03 |J| copy=0.097 other=0.092 self=11.532 sib=1.352 far=0.0604 ideal_ref=9.62
+[B] t=0.95 S_geo=0.96 frac>2=0.02 |J| copy=0.159 other=0.149 self=15.782 sib=1.847 far=0.0863 ideal_ref=18.23
+[B] t=0.98 S_geo=0.99 frac>2=0.02 |J| copy=0.216 other=0.209 self=19.365 sib=2.526 far=0.1101 ideal_ref=44.18
+--- B gate1
+[B] t=0.50 S_geo=1.02 frac>2=0.06 |J| copy=0.040 other=0.036 self=2.861 sib=0.411 far=0.0270 ideal_ref=3.46
+[B] t=0.80 S_geo=0.99 frac>2=0.03 |J| copy=0.058 other=0.054 self=6.982 sib=0.788 far=0.0382 ideal_ref=5.41
+[B] t=0.90 S_geo=0.95 frac>2=0.02 |J| copy=0.101 other=0.098 self=11.561 sib=1.384 far=0.0605 ideal_ref=9.62
+[B] t=0.95 S_geo=0.96 frac>2=0.02 |J| copy=0.162 other=0.150 self=15.685 sib=1.845 far=0.0852 ideal_ref=18.23
+[B] t=0.98 S_geo=0.99 frac>2=0.02 |J| copy=0.218 other=0.211 self=19.404 sib=2.509 far=0.1103 ideal_ref=44.18
+done in 926s

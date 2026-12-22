@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Model weights, datasets and large outputs are never committed
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+output/
+data/
+*.obj
+*.ply
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local upstream checkout, weights and data used to run the GPU diagnostics
+external/

@@ -1,0 +1,72 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+56 test meshes
+--- C none
+[C cfg=1.0 shift=0.0] t0=0.50 gap med=0.0242 p90=0.0928 <merge=0.240 err med=0.0549 kappa=0.248
+    per-slot: nearest true copy med=0.0073 (<merge 0.523) | NN other-face med=0.0029 (<merge 0.889) | NN is true copy 0.225
+[C cfg=1.0 shift=0.0] t0=0.80 gap med=0.0163 p90=0.0492 <merge=0.296 err med=0.0356 kappa=0.212
+    per-slot: nearest true copy med=0.0063 (<merge 0.590) | NN other-face med=0.0035 (<merge 0.841) | NN is true copy 0.370
+[C cfg=1.0 shift=0.0] t0=0.90 gap med=0.0122 p90=0.0334 <merge=0.345 err med=0.0245 kappa=0.205
+    per-slot: nearest true copy med=0.0053 (<merge 0.678) | NN other-face med=0.0036 (<merge 0.853) | NN is true copy 0.476
+[C cfg=1.0 shift=0.0] t0=0.95 gap med=0.0087 p90=0.0215 <merge=0.453 err med=0.0156 kappa=0.210
+    per-slot: nearest true copy med=0.0041 (<merge 0.823) | NN other-face med=0.0032 (<merge 0.912) | NN is true copy 0.589
+--- C lowpass12
+[C cfg=1.0 shift=0.0] t0=0.50 gap med=0.0242 p90=0.0927 <merge=0.240 err med=0.0549 kappa=0.248
+    per-slot: nearest true copy med=0.0073 (<merge 0.523) | NN other-face med=0.0029 (<merge 0.889) | NN is true copy 0.224
+[C cfg=1.0 shift=0.0] t0=0.80 gap med=0.0163 p90=0.0493 <merge=0.296 err med=0.0356 kappa=0.212
+    per-slot: nearest true copy med=0.0063 (<merge 0.591) | NN other-face med=0.0036 (<merge 0.842) | NN is true copy 0.370
+[C cfg=1.0 shift=0.0] t0=0.90 gap med=0.0122 p90=0.0334 <merge=0.345 err med=0.0245 kappa=0.205
+    per-slot: nearest true copy med=0.0053 (<merge 0.678) | NN other-face med=0.0036 (<merge 0.853) | NN is true copy 0.477
+[C cfg=1.0 shift=0.0] t0=0.95 gap med=0.0087 p90=0.0215 <merge=0.452 err med=0.0156 kappa=0.210
+    per-slot: nearest true copy med=0.0041 (<merge 0.823) | NN other-face med=0.0032 (<merge 0.912) | NN is true copy 0.589
+--- C lowpass8
+[C cfg=1.0 shift=0.0] t0=0.50 gap med=0.0242 p90=0.0927 <merge=0.240 err med=0.0549 kappa=0.248
+    per-slot: nearest true copy med=0.0073 (<merge 0.523) | NN other-face med=0.0029 (<merge 0.889) | NN is true copy 0.225
+[C cfg=1.0 shift=0.0] t0=0.80 gap med=0.0163 p90=0.0492 <merge=0.296 err med=0.0356 kappa=0.212
+    per-slot: nearest true copy med=0.0063 (<merge 0.591) | NN other-face med=0.0035 (<merge 0.842) | NN is true copy 0.370
+[C cfg=1.0 shift=0.0] t0=0.90 gap med=0.0122 p90=0.0334 <merge=0.345 err med=0.0245 kappa=0.205
+    per-slot: nearest true copy med=0.0053 (<merge 0.678) | NN other-face med=0.0036 (<merge 0.853) | NN is true copy 0.477
+[C cfg=1.0 shift=0.0] t0=0.95 gap med=0.0087 p90=0.0215 <merge=0.452 err med=0.0156 kappa=0.210
+    per-slot: nearest true copy med=0.0041 (<merge 0.822) | NN other-face med=0.0032 (<merge 0.912) | NN is true copy 0.589
+--- C gate1
+[C cfg=1.0 shift=0.0] t0=0.50 gap med=0.0255 p90=0.1016 <merge=0.232 err med=0.0551 kappa=0.282
+    per-slot: nearest true copy med=0.0077 (<merge 0.508) | NN other-face med=0.0031 (<merge 0.879) | NN is true copy 0.221
+[C cfg=1.0 shift=0.0] t0=0.80 gap med=0.0166 p90=0.0505 <merge=0.295 err med=0.0357 kappa=0.217
+    per-slot: nearest true copy med=0.0063 (<merge 0.586) | NN other-face med=0.0036 (<merge 0.838) | NN is true copy 0.368
+[C cfg=1.0 shift=0.0] t0=0.90 gap med=0.0123 p90=0.0336 <merge=0.344 err med=0.0245 kappa=0.206
+    per-slot: nearest true copy med=0.0053 (<merge 0.677) | NN other-face med=0.0036 (<merge 0.852) | NN is true copy 0.477
+[C cfg=1.0 shift=0.0] t0=0.95 gap med=0.0087 p90=0.0216 <merge=0.452 err med=0.0156 kappa=0.210
+    per-slot: nearest true copy med=0.0041 (<merge 0.822) | NN other-face med=0.0032 (<merge 0.912) | NN is true copy 0.589
+--- D none
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00083 <1e-3=0.577 <merge=0.965 <2e-2=0.997
+[D] gen cfg=2.0 shift=0.0 nn med=0.00072 <1e-3=0.691 <merge=0.995 <2e-2=0.999
+--- D lowpass14
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00080 <1e-3=0.598 <merge=0.972 <2e-2=0.997
+[D] gen cfg=2.0 shift=0.0 nn med=0.00074 <1e-3=0.670 <merge=0.993 <2e-2=0.999
+--- D lowpass12
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00082 <1e-3=0.585 <merge=0.970 <2e-2=0.997
+[D] gen cfg=2.0 shift=0.0 nn med=0.00075 <1e-3=0.675 <merge=0.995 <2e-2=0.999
+--- D lowpass10
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00084 <1e-3=0.576 <merge=0.969 <2e-2=0.997
+[D] gen cfg=2.0 shift=0.0 nn med=0.00076 <1e-3=0.662 <merge=0.996 <2e-2=0.999
+--- D lowpass8
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00075 <1e-3=0.643 <merge=0.971 <2e-2=0.997
+[D] gen cfg=2.0 shift=0.0 nn med=0.00075 <1e-3=0.669 <merge=0.995 <2e-2=0.999
+--- D lowpass6
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00084 <1e-3=0.583 <merge=0.968 <2e-2=0.997
+[D] gen cfg=2.0 shift=0.0 nn med=0.00077 <1e-3=0.646 <merge=0.995 <2e-2=0.999
+--- D gate1
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00381 <1e-3=0.051 <merge=0.757 <2e-2=0.963
+[D] gen cfg=2.0 shift=0.0 nn med=0.00234 <1e-3=0.168 <merge=0.868 <2e-2=0.980
+--- D gate4
+[D] GT nn med=0.00000 <1e-3=1.000
+[D] gen cfg=1.0 shift=0.0 nn med=0.00097 <1e-3=0.517 <merge=0.951 <2e-2=0.995
+[D] gen cfg=2.0 shift=0.0 nn med=0.00083 <1e-3=0.602 <merge=0.967 <2e-2=0.997
+done in 4201s

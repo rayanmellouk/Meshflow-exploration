@@ -1,0 +1,233 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+56 test meshes
+[ATT] t=0.20 mean mass self=0.018 v-adj=0.076 near-clean=0.077 near-noisy=0.072 (uniform for the three sets: 0.033)
+[ATT] t=0.50 mean mass self=0.018 v-adj=0.086 near-clean=0.083 near-noisy=0.080 (uniform for the three sets: 0.033)
+[ATT] t=0.80 mean mass self=0.018 v-adj=0.092 near-clean=0.083 near-noisy=0.083 (uniform for the three sets: 0.033)
+[ATT] t=0.95 mean mass self=0.018 v-adj=0.096 near-clean=0.083 near-noisy=0.083 (uniform for the three sets: 0.033)
+[KNOCK] t=0.50       none c=0.911 closed=0.830 err=0.0477 dv/v=0.000
+[KNOCK] t=0.50     layer0 c=1.054 closed=0.687 err=0.1411 dv/v=0.834
+[KNOCK] t=0.50     layer1 c=0.876 closed=0.815 err=0.0644 dv/v=0.289
+[KNOCK] t=0.50     layer2 c=0.896 closed=0.828 err=0.0531 dv/v=0.170
+[KNOCK] t=0.50     layer3 c=0.904 closed=0.834 err=0.0489 dv/v=0.132
+[KNOCK] t=0.50     layer4 c=0.910 closed=0.837 err=0.0522 dv/v=0.161
+[KNOCK] t=0.50     layer5 c=0.914 closed=0.839 err=0.0499 dv/v=0.137
+[KNOCK] t=0.50     layer6 c=0.912 closed=0.834 err=0.0486 dv/v=0.174
+[KNOCK] t=0.50     layer7 c=0.903 closed=0.821 err=0.0541 dv/v=0.209
+[KNOCK] t=0.50     layer8 c=0.917 closed=0.839 err=0.0489 dv/v=0.112
+[KNOCK] t=0.50     layer9 c=0.900 closed=0.824 err=0.0525 dv/v=0.178
+[KNOCK] t=0.50    layer10 c=0.930 closed=0.842 err=0.0540 dv/v=0.143
+[KNOCK] t=0.50    layer11 c=0.993 closed=0.834 err=0.0558 dv/v=0.125
+[KNOCK] t=0.50  layers0-3 c=1.064 closed=0.672 err=0.1626 dv/v=0.936
+[KNOCK] t=0.50  layers4-7 c=0.908 closed=0.835 err=0.0961 dv/v=0.547
+[KNOCK] t=0.50 layers8-11 c=0.983 closed=0.814 err=0.1007 dv/v=0.530
+[KNOCK] t=0.50        all c=1.010 closed=0.347 err=0.3012 dv/v=1.694
+[KNOCK] t=0.80       none c=0.868 closed=0.733 err=0.0333 dv/v=0.000
+[KNOCK] t=0.80     layer0 c=0.940 closed=0.679 err=0.0988 dv/v=1.428
+[KNOCK] t=0.80     layer1 c=0.788 closed=0.675 err=0.0436 dv/v=0.533
+[KNOCK] t=0.80     layer2 c=0.835 closed=0.707 err=0.0369 dv/v=0.300
+[KNOCK] t=0.80     layer3 c=0.854 closed=0.725 err=0.0326 dv/v=0.217
+[KNOCK] t=0.80     layer4 c=0.859 closed=0.726 err=0.0353 dv/v=0.279
+[KNOCK] t=0.80     layer5 c=0.870 closed=0.734 err=0.0340 dv/v=0.231
+[KNOCK] t=0.80     layer6 c=0.863 closed=0.728 err=0.0328 dv/v=0.301
+[KNOCK] t=0.80     layer7 c=0.854 closed=0.718 err=0.0436 dv/v=0.483
+[KNOCK] t=0.80     layer8 c=0.880 closed=0.741 err=0.0343 dv/v=0.197
+[KNOCK] t=0.80     layer9 c=0.853 closed=0.722 err=0.0396 dv/v=0.340
+[KNOCK] t=0.80    layer10 c=0.906 closed=0.751 err=0.0412 dv/v=0.274
+[KNOCK] t=0.80    layer11 c=1.009 closed=0.720 err=0.0433 dv/v=0.256
+[KNOCK] t=0.80  layers0-3 c=0.964 closed=0.676 err=0.1096 dv/v=1.575
+[KNOCK] t=0.80  layers4-7 c=0.823 closed=0.705 err=0.0794 dv/v=1.114
+[KNOCK] t=0.80 layers8-11 c=1.074 closed=0.672 err=0.0828 dv/v=1.079
+[KNOCK] t=0.80        all c=1.072 closed=0.593 err=0.2467 dv/v=3.022
+[KNOCK] t=0.95       none c=0.622 closed=0.406 err=0.0154 dv/v=0.000
+[KNOCK] t=0.95     layer0 c=0.509 closed=0.348 err=0.0429 dv/v=1.985
+[KNOCK] t=0.95     layer1 c=0.481 closed=0.297 err=0.0199 dv/v=0.845
+[KNOCK] t=0.95     layer2 c=0.560 closed=0.351 err=0.0168 dv/v=0.495
+[KNOCK] t=0.95     layer3 c=0.613 closed=0.391 err=0.0150 dv/v=0.348
+[KNOCK] t=0.95     layer4 c=0.597 closed=0.376 err=0.0163 dv/v=0.464
+[KNOCK] t=0.95     layer5 c=0.625 closed=0.389 err=0.0158 dv/v=0.371
+[KNOCK] t=0.95     layer6 c=0.602 closed=0.391 err=0.0153 dv/v=0.438
+[KNOCK] t=0.95     layer7 c=0.544 closed=0.354 err=0.0226 dv/v=0.858
+[KNOCK] t=0.95     layer8 c=0.599 closed=0.397 err=0.0167 dv/v=0.343
+[KNOCK] t=0.95     layer9 c=0.527 closed=0.353 err=0.0199 dv/v=0.563
+[KNOCK] t=0.95    layer10 c=0.615 closed=0.402 err=0.0188 dv/v=0.374
+[KNOCK] t=0.95    layer11 c=0.821 closed=0.369 err=0.0240 dv/v=0.629
+[KNOCK] t=0.95  layers0-3 c=0.511 closed=0.329 err=0.0480 dv/v=2.204
+[KNOCK] t=0.95  layers4-7 c=0.447 closed=0.298 err=0.0373 dv/v=1.602
+[KNOCK] t=0.95 layers8-11 c=0.796 closed=0.377 err=0.0505 dv/v=1.891
+[KNOCK] t=0.95        all c=0.324 closed=0.318 err=0.1002 dv/v=3.938
+[LENS] t=0.50 depth= 0 c=0.873 closed=0.661 relerr=1.545 dv/v=1.498
+[LENS] t=0.50 depth= 1 c=3.298 closed=-1.458 relerr=3.048 dv/v=2.973
+[LENS] t=0.50 depth= 2 c=3.103 closed=-1.276 relerr=2.696 dv/v=2.626
+[LENS] t=0.50 depth= 3 c=3.047 closed=-1.220 relerr=2.596 dv/v=2.525
+[LENS] t=0.50 depth= 4 c=2.984 closed=-1.154 relerr=2.484 dv/v=2.412
+[LENS] t=0.50 depth= 5 c=2.824 closed=-1.002 relerr=2.213 dv/v=2.139
+[LENS] t=0.50 depth= 6 c=2.498 closed=-0.689 relerr=1.849 dv/v=1.773
+[LENS] t=0.50 depth= 7 c=2.286 closed=-0.477 relerr=1.616 dv/v=1.535
+[LENS] t=0.50 depth= 8 c=2.146 closed=-0.345 relerr=1.348 dv/v=1.250
+[LENS] t=0.50 depth= 9 c=2.237 closed=-0.412 relerr=1.254 dv/v=1.138
+[LENS] t=0.50 depth=10 c=2.093 closed=-0.249 relerr=1.054 dv/v=0.921
+[LENS] t=0.50 depth=11 c=1.618 closed=0.256 relerr=0.711 dv/v=0.549
+[LENS] t=0.50 depth=12 c=0.911 closed=0.830 relerr=0.331 dv/v=0.000
+[LENS] t=0.80 depth= 0 c=0.388 closed=0.377 relerr=2.085 dv/v=1.929
+[LENS] t=0.80 depth= 1 c=1.852 closed=-0.048 relerr=3.779 dv/v=3.512
+[LENS] t=0.80 depth= 2 c=1.835 closed=-0.052 relerr=3.368 dv/v=3.115
+[LENS] t=0.80 depth= 3 c=1.829 closed=-0.045 relerr=3.236 dv/v=2.984
+[LENS] t=0.80 depth= 4 c=1.828 closed=-0.041 relerr=3.116 dv/v=2.863
+[LENS] t=0.80 depth= 5 c=1.800 closed=-0.036 relerr=2.784 dv/v=2.534
+[LENS] t=0.80 depth= 6 c=1.664 closed=0.066 relerr=2.389 dv/v=2.142
+[LENS] t=0.80 depth= 7 c=1.592 closed=0.120 relerr=2.149 dv/v=1.890
+[LENS] t=0.80 depth= 8 c=1.648 closed=0.045 relerr=1.831 dv/v=1.523
+[LENS] t=0.80 depth= 9 c=1.934 closed=-0.201 relerr=1.727 dv/v=1.361
+[LENS] t=0.80 depth=10 c=1.946 closed=-0.189 relerr=1.476 dv/v=1.080
+[LENS] t=0.80 depth=11 c=1.565 closed=0.219 relerr=1.077 dv/v=0.661
+[LENS] t=0.80 depth=12 c=0.868 closed=0.733 relerr=0.555 dv/v=0.000
+[LENS] t=0.95 depth= 0 c=0.097 closed=0.097 relerr=2.353 dv/v=1.857
+[LENS] t=0.95 depth= 1 c=0.642 closed=0.459 relerr=4.447 dv/v=3.575
+[LENS] t=0.95 depth= 2 c=0.680 closed=0.449 relerr=3.996 dv/v=3.178
+[LENS] t=0.95 depth= 3 c=0.688 closed=0.455 relerr=3.839 dv/v=3.035
+[LENS] t=0.95 depth= 4 c=0.694 closed=0.467 relerr=3.704 dv/v=2.910
+[LENS] t=0.95 depth= 5 c=0.709 closed=0.442 relerr=3.319 dv/v=2.560
+[LENS] t=0.95 depth= 6 c=0.664 closed=0.395 relerr=2.897 dv/v=2.174
+[LENS] t=0.95 depth= 7 c=0.628 closed=0.359 relerr=2.651 dv/v=1.923
+[LENS] t=0.95 depth= 8 c=0.682 closed=0.314 relerr=2.374 dv/v=1.567
+[LENS] t=0.95 depth= 9 c=0.911 closed=0.321 relerr=2.344 dv/v=1.410
+[LENS] t=0.95 depth=10 c=1.099 closed=0.237 relerr=2.076 dv/v=1.112
+[LENS] t=0.95 depth=11 c=0.984 closed=0.310 relerr=1.660 dv/v=0.705
+[LENS] t=0.95 depth=12 c=0.622 closed=0.406 relerr=1.006 dv/v=0.000
+[PROBE pos] t=0.50 depth= 0 R2=0.9399 err med=0.0972
+[PROBE pos] t=0.50 depth= 1 R2=0.9843 err med=0.0468
+[PROBE pos] t=0.50 depth= 2 R2=0.9819 err med=0.0493
+[PROBE pos] t=0.50 depth= 3 R2=0.9829 err med=0.0488
+[PROBE pos] t=0.50 depth= 4 R2=0.9836 err med=0.0491
+[PROBE pos] t=0.50 depth= 5 R2=0.9842 err med=0.0485
+[PROBE pos] t=0.50 depth= 6 R2=0.9852 err med=0.0470
+[PROBE pos] t=0.50 depth= 7 R2=0.9855 err med=0.0452
+[PROBE pos] t=0.50 depth= 8 R2=0.9864 err med=0.0438
+[PROBE pos] t=0.50 depth= 9 R2=0.9859 err med=0.0451
+[PROBE pos] t=0.50 depth=10 R2=0.9878 err med=0.0407
+[PROBE pos] t=0.50 depth=11 R2=0.9885 err med=0.0390
+[PROBE pos] t=0.50 depth=12 R2=0.9886 err med=0.0385
+[PROBE pair] t=0.50 neg=matched_noisy_distance noisy_distance: AUC=0.314
+[PROBE pair] t=0.50 neg=matched_noisy_distance endpoint_estimate_distance: AUC=0.751
+[PROBE pair] t=0.50 neg=matched_noisy_distance clean_distance_oracle: AUC=1.000
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 0 AUC=0.684
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 1 AUC=0.819
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 2 AUC=0.829
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 3 AUC=0.829
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 4 AUC=0.823
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 5 AUC=0.825
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 6 AUC=0.825
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 7 AUC=0.827
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 8 AUC=0.830
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth= 9 AUC=0.824
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth=10 AUC=0.819
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth=11 AUC=0.814
+[PROBE pair] t=0.50 neg=matched_noisy_distance depth=12 AUC=0.815
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate noisy_distance: AUC=0.414
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate endpoint_estimate_distance: AUC=0.157
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate clean_distance_oracle: AUC=1.000
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 0 AUC=0.571
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 1 AUC=0.595
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 2 AUC=0.601
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 3 AUC=0.605
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 4 AUC=0.607
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 5 AUC=0.617
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 6 AUC=0.630
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 7 AUC=0.643
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 8 AUC=0.657
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth= 9 AUC=0.670
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth=10 AUC=0.675
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth=11 AUC=0.672
+[PROBE pair] t=0.50 neg=nearest_in_endpoint_estimate depth=12 AUC=0.673
+[PROBE pos] t=0.80 depth= 0 R2=0.9892 err med=0.0434
+[PROBE pos] t=0.80 depth= 1 R2=0.9934 err med=0.0295
+[PROBE pos] t=0.80 depth= 2 R2=0.9917 err med=0.0315
+[PROBE pos] t=0.80 depth= 3 R2=0.9920 err med=0.0331
+[PROBE pos] t=0.80 depth= 4 R2=0.9922 err med=0.0319
+[PROBE pos] t=0.80 depth= 5 R2=0.9927 err med=0.0306
+[PROBE pos] t=0.80 depth= 6 R2=0.9935 err med=0.0291
+[PROBE pos] t=0.80 depth= 7 R2=0.9933 err med=0.0293
+[PROBE pos] t=0.80 depth= 8 R2=0.9934 err med=0.0282
+[PROBE pos] t=0.80 depth= 9 R2=0.9934 err med=0.0285
+[PROBE pos] t=0.80 depth=10 R2=0.9943 err med=0.0263
+[PROBE pos] t=0.80 depth=11 R2=0.9944 err med=0.0256
+[PROBE pos] t=0.80 depth=12 R2=0.9943 err med=0.0261
+[PROBE pair] t=0.80 neg=matched_noisy_distance noisy_distance: AUC=0.431
+[PROBE pair] t=0.80 neg=matched_noisy_distance endpoint_estimate_distance: AUC=0.716
+[PROBE pair] t=0.80 neg=matched_noisy_distance clean_distance_oracle: AUC=1.000
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 0 AUC=0.561
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 1 AUC=0.720
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 2 AUC=0.724
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 3 AUC=0.720
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 4 AUC=0.731
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 5 AUC=0.731
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 6 AUC=0.733
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 7 AUC=0.739
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 8 AUC=0.755
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth= 9 AUC=0.753
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth=10 AUC=0.750
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth=11 AUC=0.741
+[PROBE pair] t=0.80 neg=matched_noisy_distance depth=12 AUC=0.737
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate noisy_distance: AUC=0.445
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate endpoint_estimate_distance: AUC=0.245
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate clean_distance_oracle: AUC=1.000
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 0 AUC=0.540
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 1 AUC=0.537
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 2 AUC=0.541
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 3 AUC=0.549
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 4 AUC=0.554
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 5 AUC=0.549
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 6 AUC=0.558
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 7 AUC=0.565
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 8 AUC=0.590
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth= 9 AUC=0.599
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth=10 AUC=0.598
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth=11 AUC=0.591
+[PROBE pair] t=0.80 neg=nearest_in_endpoint_estimate depth=12 AUC=0.594
+[PROBE pos] t=0.95 depth= 0 R2=0.9991 err med=0.0126
+[PROBE pos] t=0.95 depth= 1 R2=0.9969 err med=0.0164
+[PROBE pos] t=0.95 depth= 2 R2=0.9954 err med=0.0213
+[PROBE pos] t=0.95 depth= 3 R2=0.9954 err med=0.0231
+[PROBE pos] t=0.95 depth= 4 R2=0.9952 err med=0.0219
+[PROBE pos] t=0.95 depth= 5 R2=0.9953 err med=0.0224
+[PROBE pos] t=0.95 depth= 6 R2=0.9960 err med=0.0196
+[PROBE pos] t=0.95 depth= 7 R2=0.9960 err med=0.0197
+[PROBE pos] t=0.95 depth= 8 R2=0.9958 err med=0.0197
+[PROBE pos] t=0.95 depth= 9 R2=0.9960 err med=0.0193
+[PROBE pos] t=0.95 depth=10 R2=0.9960 err med=0.0197
+[PROBE pos] t=0.95 depth=11 R2=0.9954 err med=0.0198
+[PROBE pos] t=0.95 depth=12 R2=0.9952 err med=0.0216
+[PROBE pair] t=0.95 neg=matched_noisy_distance noisy_distance: AUC=0.569
+[PROBE pair] t=0.95 neg=matched_noisy_distance endpoint_estimate_distance: AUC=0.701
+[PROBE pair] t=0.95 neg=matched_noisy_distance clean_distance_oracle: AUC=1.000
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 0 AUC=0.567
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 1 AUC=0.681
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 2 AUC=0.676
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 3 AUC=0.672
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 4 AUC=0.678
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 5 AUC=0.682
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 6 AUC=0.684
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 7 AUC=0.690
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 8 AUC=0.691
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth= 9 AUC=0.688
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth=10 AUC=0.683
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth=11 AUC=0.663
+[PROBE pair] t=0.95 neg=matched_noisy_distance depth=12 AUC=0.660
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate noisy_distance: AUC=0.500
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate endpoint_estimate_distance: AUC=0.383
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate clean_distance_oracle: AUC=1.000
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 0 AUC=0.536
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 1 AUC=0.585
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 2 AUC=0.583
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 3 AUC=0.584
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 4 AUC=0.591
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 5 AUC=0.594
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 6 AUC=0.587
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 7 AUC=0.601
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 8 AUC=0.596
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth= 9 AUC=0.589
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth=10 AUC=0.593
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth=11 AUC=0.572
+[PROBE pair] t=0.95 neg=nearest_in_endpoint_estimate depth=12 AUC=0.572
+done in 321s
