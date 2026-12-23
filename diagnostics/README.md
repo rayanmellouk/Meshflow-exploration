@@ -1,55 +1,36 @@
-# GPU diagnostics (archived scripts)
+# GPU scripts
 
-[← README](../README.md) · [experiments](../docs/03_experiments.md) · [reproducibility](../docs/reproducibility.md) · [raw results](../results/raw) · [tables](../results/tables/README.md)
+These scripts produced everything in [`results/raw`](../results/raw). They cannot run from this repo: they import the model and the OT code from upstream [`qiisun/MeshFlow`](https://github.com/qiisun/MeshFlow) (commit `cd7b47db3290e7483b0b782838bf4e13ccd440c5`), so copy them into `tools/` of a checkout and run them from its root. Setup is in [notes/reproduce.md](../notes/reproduce.md). Rebuilding tables and figures does not need any of this, only the [`analysis`](../analysis) package.
 
-The scripts in this folder produced every **MEASURED** number of the repository. The two `exp1_*` scripts are kept verbatim for provenance. You do not need them, or a GPU, to rebuild the tables and figures: that is done from the archived outputs by the CPU-only [`analysis`](../analysis) package.
-
-| File | Role |
+| File | What it runs |
 |---|---|
-| [`exp1_copy_diagnostics.py`](exp1_copy_diagnostics.py) | Runs experiment parts A, B, B2, C, D, E on a pretrained MeshFlow checkpoint and writes one JSON per run. No training. |
-| [`exp2_fourier_ablation.py`](exp2_fourier_ablation.py) | Experiment F: repeats parts A, B, C and D while rescaling the sin/cos channels of chosen Fourier octaves inside the released network (low-pass, high-pass control, analytic gate). Imports `exp1_copy_diagnostics.py` and reuses its states, seeds and reducers. No training. |
-| [`exp3_consistent_shift.py`](exp3_consistent_shift.py) | Experiment G: free generation and integration under three samplers (unshifted, label-only shift, consistent shifted grid). |
-| [`exp4_interpretability.py`](exp4_interpretability.py) | Experiment H: attention patterns, attention knockouts, layer-wise readout and linear probes on the frozen network. |
-| [`exp1_export_tables.py`](exp1_export_tables.py) | Rounds those JSON files into one small table per experiment (`dash/*.json`, also archived in [`results/raw/dash`](../results/raw/dash)). |
+| [`exp1_copy_diagnostics.py`](exp1_copy_diagnostics.py) | parts A, B, B2, C, D, E on the pretrained checkpoint |
+| [`exp2_fourier_ablation.py`](exp2_fourier_ablation.py) | experiment F: parts A, B, C, D again with chosen Fourier octaves rescaled inside the network |
+| [`exp3_consistent_shift.py`](exp3_consistent_shift.py) | experiment G: generation and integration under the three samplers |
+| [`exp4_interpretability.py`](exp4_interpretability.py) | experiment H: attention patterns, knockouts, layer readout, probes |
+| [`exp5_sampler_benchmark.py`](exp5_sampler_benchmark.py) | experiment I: step sweep with distribution metrics and welding statistics |
+| [`exp1_export_tables.py`](exp1_export_tables.py) | rounds the exp1 JSON files into small tables (`results/raw/dash`) |
 
-## Provenance
+`exp1_*` are kept exactly as they were run. `exp2` to `exp5` import `exp1_copy_diagnostics.py` and reuse its mesh loading, states and metrics.
 
-- The two scripts were written for this project (MIT licence, see [LICENSE](../LICENSE) and [NOTICE.md](../NOTICE.md)). They are the versions that were run, in the state reached after the `--shift` option was added.
-- They were run inside a checkout of upstream [`qiisun/MeshFlow`](https://github.com/qiisun/MeshFlow) at commit `cd7b47db3290e7483b0b782838bf4e13ccd440c5`, where they sat in `tools/`. The only local modification to an upstream file was a 6-line change to the optional Chamfer import of `inference.py`, which does not touch sampling and which the scripts do not import (see the [audit](../docs/paper_code_audit.md#local-modification-to-the-upstream-code)).
-- The files in [`results/raw`](../results/raw) are the unmodified outputs and console logs of these scripts.
-
-The scripts are **not runnable from this repository**. `exp1_copy_diagnostics.py` imports `models.equidit.DiT` and `utils.ot_utils.optimal_sum_numpy` from the MeshFlow source tree and resolves the tree root as the parent of its own directory, so the scripts must be copied into the `tools/` directory of an upstream checkout at the pinned commit. Nothing else from outside upstream is required. They also need the checkpoint, the ShapeNet-bench data, a CUDA device (`device = 'cuda'` is hard-coded) and SciPy.
-
-## Commands
-
-From the root of the upstream checkout, after copying the two scripts into `tools/` (the environment and the checkpoint download are described in [reproducibility](../docs/reproducibility.md#2-gpu-layer-the-checkpoint-diagnostics), following upstream's `README.single-gpu.md`):
+## exp1 commands
 
 ```bash
-python tools/exp1_copy_diagnostics.py --parts A --seeds 3      # one-step metrics
-python tools/exp1_copy_diagnostics.py --parts B,C,D            # Jacobians, integration, generation
-python tools/exp1_copy_diagnostics.py --parts B2,C             # finite-difference Jacobians, per-slot integration
-python tools/exp1_copy_diagnostics.py --parts E                # influence of neighbours
-python tools/exp1_copy_diagnostics.py --parts C,D --shift 0.3  # C, D with the inference time shift
-python tools/exp1_export_tables.py                             # rounded tables for the results dashboard
+python tools/exp1_copy_diagnostics.py --parts A --seeds 3      # one-step metrics, 957 s
+python tools/exp1_copy_diagnostics.py --parts B,C,D            # Jacobians, integration, generation, 389 s
+python tools/exp1_copy_diagnostics.py --parts B2,C             # finite-difference Jacobians, per-slot integration, 1015 s
+python tools/exp1_copy_diagnostics.py --parts E                # influence of neighbours, 2293 s
+python tools/exp1_copy_diagnostics.py --parts C,D --shift 0.3  # C, D with the inference time shift, 284 s
+python tools/exp1_export_tables.py
 ```
 
-| Command | Output file | Recorded wall time (`elapsed_s`) |
-|---|---|---:|
-| `--parts A --seeds 3` | `exp1_A.json` | 957 s |
-| `--parts B,C,D` | `exp1_BCD.json` | 389 s |
-| `--parts B2,C` | `exp1_B2C.json` | 1015 s |
-| `--parts E` | `exp1_E.json` | 2293 s |
-| `--parts C,D --shift 0.3` | `exp1_CD_shift0.3.json` | 284 s |
+Outputs are named `exp1_<parts>.json` (`B,C,D` gives `exp1_BCD.json`, plus `_shift<s>` when a shift is set). `results/raw/exp1_A_initial_with_bf16.json` is an older run of part A that also had BF16 rows; it is superseded by `exp1_A.json` and I kept it only because the BF16 numbers are quoted once.
 
-The output name is `exp1_` + the part names concatenated without separator (`B,C,D` → `BCD`) + `_shift<s>` when the shift is non-zero + `.json`, written to `--out`. The GPU model, driver and exact library versions used for the archived runs were not recorded; the environment was specified with `torch==2.7.1` (CUDA 12.8 wheels) and `scipy==1.15.3` (full list in [reproducibility](../docs/reproducibility.md#22-environment)).
-
-Two archived files are not produced by these commands as they stand: `exp1_A_initial_with_bf16.json` (an earlier run of part A with FP32 and BF16 rows; it lacks fields the current script writes, so it predates the archived script version, and it is superseded by `exp1_A.json`) and `exp1_E_records.csv.gz` / `dash/influence.json` (per-perturbation records and the rounded table of part E). The script stores the records in its JSON under the key `E_records`; the archived `exp1_E.json` has no such key, and how the records were moved to these two files is not recorded.
-
-### Command-line flags
+### Flags
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--ckpt` | `output/120m-ot-v-bench/checkpoints/last.pt` | checkpoint; the **EMA** weights (`ck['ema']`) are loaded |
+| `--ckpt` | `output/120m-ot-v-bench/checkpoints/last.pt` | checkpoint; the EMA weights (`ck['ema']`) are loaded |
 | `--data` | `downloaded_data/shapenet-02828884` | dataset root; reads `split/test.npz` and `objaverse_occ_v5_ids/<uid>.npz` |
 | `--out` | `output/exp1` | output directory |
 | `--parts` | `A,B,C,D` | comma-separated subset of `A,B,B2,C,D,E` |
@@ -140,7 +121,7 @@ python tools/exp2_fourier_ablation.py --parts C,D        # integration and free 
 - Part A builds the states exactly as part A of `exp1_copy_diagnostics.py` (seeds 0, 1, 2, same random-number use, FP32), evaluates every ablation on the same states, and adds the relative velocity change with respect to the unablated network. Parts B, C and D call the corresponding functions of `exp1_copy_diagnostics.py` unchanged while an ablation is active.
 - `--pause S` sleeps S seconds between ablations in parts B, C and D. Output: `exp2_<parts>.json` in `--out` (default `output/exp2`), with the PyTorch version and GPU name recorded.
 
-Results and interpretation: [docs/04_fourier.md, section 10](../docs/04_fourier.md#10-experiment-f-ablating-octaves-in-the-released-network).
+Results and interpretation: [notes/fourier.md](../notes/fourier.md).
 
 ## Experiment G: `exp3_consistent_shift.py`
 
@@ -153,7 +134,7 @@ python tools/exp3_consistent_shift.py --parts D,C --pause 40   # about 19 min on
 - Part C integrates the 56 bench meshes from a state at model time t0 ∈ {0.5, 0.8, 0.9, 0.95} under `none`, `label` 0.3, `consistent` 0.3 and `consistent` 2; a start time that is not a grid point gets one partial first step.
 - BF16 forward pass, as in parts C and D of the archived script. Mesh loading, pair construction, the velocity call and the nearest-neighbour metric are imported from `exp1_copy_diagnostics.py`. Output: `exp3_<parts>.json` in `--out` (default `output/exp3`).
 
-Results and interpretation: [docs/05_time_shift.md, section 9](../docs/05_time_shift.md#9-experiment-g-the-consistent-shifted-grid-on-the-released-network).
+Results and interpretation: [notes/time_shift.md](../notes/time_shift.md).
 
 ## Experiment H: `exp4_interpretability.py`
 
@@ -168,7 +149,21 @@ python tools/exp4_interpretability.py --parts ATT,KNOCK,LENS,PROBE   # about 5 m
 - `PROBE`: ridge regression to the clean corner position, and logistic regression on squared feature differences for copy identity; fitted on 42 meshes, scored on every fourth mesh (14).
 - `--max_meshes` limits the number of meshes for a quick check. Output: `exp4_<parts>.json` in `--out` (default `output/exp4`); the full run is archived as `results/raw/exp4_interpretability.json`.
 
-Results and interpretation: [docs/08_interpretability.md](../docs/08_interpretability.md).
+Results and interpretation: [notes/interpretability.md](../notes/interpretability.md).
+
+## Experiment I: `exp5_sampler_benchmark.py`
+
+```bash
+python tools/exp5_sampler_benchmark.py gen  --seeds 0,1,2,3,4   # about 1 h 45 min on an RTX 4080 Laptop GPU
+python tools/exp5_sampler_benchmark.py eval                     # about 20 min, mostly CPU
+```
+
+- `gen` generates, for each seed, sampler, step count and guidance scale, one shape per test mesh, conditioned on that mesh's face count (56 shapes per run, as many as the test set, which is the protocol of the upstream evaluation). The initial noise depends only on the seed and the shape index, so all samplers and step counts start from the same noise. Settings: `none` and `consistent` (s = 0.3, 0.5) at 49, 32, 24, 16, 12 and 8 Euler updates; `label` (s = 0.3) at 49, 24 and 12; guidance scales 1 and 2; BF16. Raw soups go to `<out>/gen/*.npz` (175 MB, not archived); existing files are skipped, so the run can be resumed.
+- `eval` computes, per run: 1-NNA, MMD, COV and JSD with the functions of upstream `tools/point_evaluation.py` (2048 surface points per shape, Chamfer distance) against the 56 test meshes; raw corner proximity; and mesh statistics after welding under five rules: the public export rule (quantise to 2048 bins, merge identical vertices) and a transitive merge of corners within 0.001, 0.002, 0.004 and 0.0079 box units. Per-shape proximity medians and manifold-edge shares are stored for paired tests.
+- Reference points: the same mesh statistics on the test meshes (as stored, and re-welded as soups), and the distribution metrics of five random draws of 56 training meshes against the test set.
+- `--max_meshes` limits the number of shapes for a quick check; `--pause` inserts idle time between settings. Output: `<out>/exp5_benchmark.json` (default `output/exp5`).
+
+Results and interpretation: [notes/sampler_benchmark.md](../notes/sampler_benchmark.md).
 
 ## Export script
 

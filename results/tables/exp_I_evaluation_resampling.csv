@@ -1,0 +1,5 @@
+metric,n_runs,mean_abs_difference,max_abs_difference,mean_value,source_file,source_key
+one_nna_cd,210,0.014328230704580034,0.0625,0.5971939034405209,"exp5_benchmark_first_eval.json, exp5_benchmark.json",rows
+mmd_cd,210,7.46399075502441e-05,0.0002995859831571579,0.014436615054451284,"exp5_benchmark_first_eval.json, exp5_benchmark.json",rows
+cov_cd,210,0.014455781664167132,0.07142859697341919,0.5051020362547466,"exp5_benchmark_first_eval.json, exp5_benchmark.json",rows
+jsd,210,0.0004742666757082427,0.001601942794133393,0.030912839916237958,"exp5_benchmark_first_eval.json, exp5_benchmark.json",rows

@@ -1,4 +1,4 @@
-"""Training-time distribution versus sampler evaluation times (DERIVED).
+"""Training-time distribution versus sampler evaluation times.
 
 The released configuration draws training times from a logit-normal law,
 ``T = sigmoid(Z)``, ``Z ~ N(0, 1)``, so that for ``0 < a < 1``
@@ -86,7 +86,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = ap.parse_args(argv)
     times = euler_eval_times(args.grid_points)
 
-    print(f"Logit-normal(0, 1) training times vs {len(times)} uniform Euler evaluation times (DERIVED)\n")
+    print(f"Logit-normal(0, 1) training times vs {len(times)} uniform Euler evaluation times\n")
     print("| threshold a | P(T > a) in training | Euler evaluation times > a |")
     print("|---:|---:|---:|")
     for row in table(grid_points=args.grid_points):

@@ -1,4 +1,4 @@
-"""Closed-form constants of the ideal copy-contraction model (DERIVED)."""
+"""Closed-form constants of the ideal copy-contraction model."""
 
 import math
 

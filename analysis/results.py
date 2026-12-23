@@ -1,4 +1,4 @@
-"""Loaders for the archived checkpoint measurements in ``results/raw`` (MEASURED).
+"""Loaders for the checkpoint measurements in ``results/raw``.
 
 The raw JSON files were written by ``diagnostics/exp1_copy_diagnostics.py`` (and, for experiment F,
 ``diagnostics/exp2_fourier_ablation.py``) on
@@ -40,6 +40,7 @@ is intentionally not loaded.
 from __future__ import annotations
 
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,8 @@ FILE_F_JAC = "exp2_B.json"
 FILE_F_CD = "exp2_CD.json"
 FILE_G = "exp3_DC.json"
 FILE_H = "exp4_interpretability.json"
+FILE_I = "exp5_benchmark.json"
+FILE_I_FIRST = "exp5_benchmark_first_eval.json"
 
 Row = dict[str, Any]
 
@@ -656,3 +659,244 @@ def h_probe_copy_lookup(t: float, negatives: str, score: str, depth: int | None 
         if abs(r["t"] - t) < 1e-9 and r["negatives"] == negatives and r["score"] == score and r["depth"] == depth:
             return r["auc"]
     raise KeyError((t, negatives, score, depth))
+
+
+# ------------------------------------------------------------------ experiment I
+#: Welding rules of experiment I, raw key -> (readable name, radius in box units or None).
+I_WELD_RULES = {
+    "export": ("export_quantise_2048", None),
+    "radius_0.001": ("radius_0.001", 0.001),
+    "radius_0.002": ("radius_0.002", 0.002),
+    "radius_0.004": ("radius_0.004", 0.004),
+    "radius": ("radius_paper", PROXIMITY_THRESHOLD),
+}
+_I_WELD_COLUMNS = (
+    "vertices_per_face", "frac_degenerate_faces", "frac_duplicate_faces", "frac_edges_manifold",
+    "frac_edges_boundary", "frac_edges_nonmanifold", "n_components", "median_n_components",
+    "frac_faces_largest_component", "frac_faces_all_edges_manifold", "frac_shapes_single_component",
+)
+#: Baseline of the paired comparisons: unshifted sampler with the 49 updates of the released configuration.
+I_BASELINE = ("none", 1.0, 49)
+
+
+def _i_key(r: Row) -> tuple[str, float, int, float]:
+    return (r["mode"], r["s"], r["n_updates"], r["cfg"])
+
+
+def _i_sorted(rows: list[Row]) -> list[Row]:
+    order = {"none": 0, "consistent": 1, "label": 2}
+    return sorted(rows, key=lambda r: (r["cfg"], order[r["mode"]], r["s"], -r["n_updates"], r["seed"]))
+
+
+def load_i_runs() -> list[Row]:
+    """Experiment I: one row per (sampler, s, number of updates, CFG scale, seed), 56 shapes each.
+
+    Distribution metrics are those of the upstream evaluation script, computed against the 56 test meshes;
+    the proximity columns are pooled over all corners of the 56 generated soups.
+    """
+    return [
+        {
+            "sampler": r["mode"],
+            "shift": r["s"],
+            "n_updates": r["n_updates"],
+            "cfg": r["cfg"],
+            "seed": r["seed"],
+            "n_shapes": r["n_shapes"],
+            "n_nonfinite_shapes": r["n_nonfinite_shapes"],
+            "one_nna_cd": r["one_nna"],
+            "mmd_cd": r["mmd_cd"],
+            "cov_cd": r["cov_cd"],
+            "jsd": r["jsd"],
+            "nearest_other_face_median": r["nn_med"],
+            "frac_below_threshold": r["frac_lt_paper_merge"],
+            "source_file": FILE_I,
+            "source_key": "rows",
+        }
+        for r in _i_sorted(load_json(FILE_I)["rows"])
+    ]
+
+
+def load_i_weld() -> list[Row]:
+    """Experiment I: mesh statistics after welding, one row per (run, welding rule); means over 56 shapes."""
+    rows = []
+    for r in _i_sorted(load_json(FILE_I)["rows"]):
+        for key, (name, radius) in I_WELD_RULES.items():
+            row = {"sampler": r["mode"], "shift": r["s"], "n_updates": r["n_updates"], "cfg": r["cfg"],
+                   "seed": r["seed"], "weld_rule": name, "weld_radius": radius}
+            row.update({c: r["weld"][key][c] for c in _I_WELD_COLUMNS})
+            row.update({"source_file": FILE_I, "source_key": "rows"})
+            rows.append(row)
+    return rows
+
+
+def _mean_std(values: list[float]) -> tuple[float, float]:
+    n = len(values)
+    m = sum(values) / n
+    return m, (sum((v - m) ** 2 for v in values) / (n - 1)) ** 0.5
+
+
+#: Summary metrics of experiment I: column prefix -> (extractor from a raw row, True if larger is better).
+_I_METRICS = {
+    "one_nna_cd": (lambda r: r["one_nna"], False),
+    "mmd_cd": (lambda r: r["mmd_cd"], False),
+    "cov_cd": (lambda r: r["cov_cd"], True),
+    "jsd": (lambda r: r["jsd"], False),
+    "nearest_other_face_median": (lambda r: r["nn_med"], False),
+    "frac_below_threshold": (lambda r: r["frac_lt_paper_merge"], True),
+    "manifold_edges_r0.001": (lambda r: r["weld"]["radius_0.001"]["frac_edges_manifold"], True),
+    "manifold_edges_r0.002": (lambda r: r["weld"]["radius_0.002"]["frac_edges_manifold"], True),
+    "manifold_edges_r0.004": (lambda r: r["weld"]["radius_0.004"]["frac_edges_manifold"], True),
+    "vertices_per_face_r0.002": (lambda r: r["weld"]["radius_0.002"]["vertices_per_face"], False),
+    "largest_component_r0.002": (lambda r: r["weld"]["radius_0.002"]["frac_faces_largest_component"], True),
+}
+#: Metrics that also get a paired count against the baseline (same seeds, hence same initial noise).
+_I_PAIRED = ("nearest_other_face_median", "manifold_edges_r0.001", "manifold_edges_r0.002",
+             "manifold_edges_r0.004", "one_nna_cd")
+
+
+def load_i_summary() -> list[Row]:
+    """Experiment I: mean and sample standard deviation over the 5 seeds, per (sampler, s, updates, CFG).
+
+    ``n_seeds_better_<metric>`` counts the seeds on which the setting beats the unshifted 49-update sampler
+    at the same CFG scale; the same seed means the same initial noise and the same face counts.
+    """
+    groups: dict[tuple, dict[int, Row]] = {}
+    for r in _i_sorted(load_json(FILE_I)["rows"]):
+        groups.setdefault(_i_key(r), {})[r["seed"]] = r
+    rows = []
+    for (mode, s, m, cfg), by_seed in groups.items():
+        base = groups[(*I_BASELINE, cfg)]
+        seeds = sorted(by_seed)
+        row: Row = {"sampler": mode, "shift": s, "n_updates": m, "cfg": cfg, "n_seeds": len(seeds),
+                    "network_evaluations": m * (2 if cfg != 1.0 else 1)}
+        for name, (fn, _) in _I_METRICS.items():
+            row[f"{name}_mean"], row[f"{name}_std"] = _mean_std([fn(by_seed[k]) for k in seeds])
+        for name in _I_PAIRED:
+            fn, larger = _I_METRICS[name]
+            row[f"n_seeds_better_{name}"] = sum(
+                (fn(by_seed[k]) > fn(base[k])) if larger else (fn(by_seed[k]) < fn(base[k])) for k in seeds)
+        row.update({"source_file": FILE_I, "source_key": "rows"})
+        rows.append(row)
+    return rows
+
+
+def i_summary_lookup(sampler: str, shift: float, n_updates: int, cfg: float) -> Row:
+    """One row of the seed summary of experiment I."""
+    for r in load_i_summary():
+        if (r["sampler"], r["n_updates"], r["cfg"]) == (sampler, n_updates, cfg) and abs(r["shift"] - shift) < 1e-9:
+            return r
+    raise KeyError((sampler, shift, n_updates, cfg))
+
+
+def load_i_reference_weld() -> list[Row]:
+    """Experiment I: the same mesh statistics on the 56 test meshes, as stored and as a soup re-welded by each rule."""
+    refs = {r["name"]: r for r in load_json(FILE_I)["references"] if r["name"] != "train_subset"}
+    rows = []
+    row = {"reference": "test_meshes_original_connectivity", "weld_rule": "none", "weld_radius": None}
+    row.update({c: refs["test_meshes_original_connectivity"]["weld"][c] for c in _I_WELD_COLUMNS})
+    rows.append(row)
+    for key, (name, radius) in I_WELD_RULES.items():
+        row = {"reference": "test_meshes_as_soup", "weld_rule": name, "weld_radius": radius}
+        row.update({c: refs["test_meshes_as_soup"]["weld"][key][c] for c in _I_WELD_COLUMNS})
+        rows.append(row)
+    for row in rows:
+        row.update({"source_file": FILE_I, "source_key": "references"})
+    return rows
+
+
+def load_i_reference_distribution() -> list[Row]:
+    """Experiment I: distribution metrics of 56 random training meshes against the test set (5 draws)."""
+    return [
+        {
+            "reference": "train_subset",
+            "draw": r["draw"],
+            "one_nna_cd": r["one_nna"],
+            "mmd_cd": r["mmd_cd"],
+            "cov_cd": r["cov_cd"],
+            "jsd": r["jsd"],
+            "source_file": FILE_I,
+            "source_key": "references",
+        }
+        for r in load_json(FILE_I)["references"] if r["name"] == "train_subset"
+    ]
+
+
+def _sign_test_p(n_better: int, n_worse: int) -> float:
+    """Exact two-sided sign test (ties dropped)."""
+    n, k = n_better + n_worse, min(n_better, n_worse)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+#: Per-shape quantities of experiment I: column name -> (raw key, True if larger is better).
+_I_PER_SHAPE = {
+    "nearest_other_face_median": ("nn_med", False),
+    "manifold_edges_r0.001": ("frac_edges_manifold_radius_0.001", True),
+    "manifold_edges_r0.002": ("frac_edges_manifold_radius_0.002", True),
+    "manifold_edges_r0.004": ("frac_edges_manifold_radius_0.004", True),
+}
+
+
+def load_i_paired() -> list[Row]:
+    """Experiment I, paired by shape: each setting against the unshifted 49-update sampler at the same CFG scale.
+
+    A pair is one (seed, shape index): same initial noise and same face count under both samplers, 5 × 56 = 280
+    pairs. ``n_better`` / ``n_worse`` count the shapes on which the setting is better / worse than the baseline
+    (ties are in neither), ``sign_test_p`` is the exact two-sided sign test, ``mean_difference`` is
+    setting − baseline with its standard error over pairs.
+    """
+    groups: dict[tuple, dict[int, Row]] = {}
+    for r in _i_sorted(load_json(FILE_I)["rows"]):
+        groups.setdefault(_i_key(r), {})[r["seed"]] = r
+    rows = []
+    for (mode, s, m, cfg), by_seed in groups.items():
+        if (mode, s, m) == I_BASELINE:
+            continue
+        base = groups[(*I_BASELINE, cfg)]
+        row: Row = {"sampler": mode, "shift": s, "n_updates": m, "cfg": cfg}
+        for name, (key, larger) in _I_PER_SHAPE.items():
+            x = [v for k in sorted(by_seed) for v in by_seed[k]["per_shape"][key]]
+            y = [v for k in sorted(by_seed) for v in base[k]["per_shape"][key]]
+            d = [a - b for a, b in zip(x, y)]
+            better = sum((v > 0) if larger else (v < 0) for v in d)
+            worse = sum((v < 0) if larger else (v > 0) for v in d)
+            mean, std = _mean_std(d)
+            row["n_pairs"] = len(d)
+            row[f"n_better_{name}"] = better
+            row[f"n_worse_{name}"] = worse
+            row[f"sign_test_p_{name}"] = _sign_test_p(better, worse)
+            row[f"mean_difference_{name}"] = mean
+            row[f"standard_error_{name}"] = std / len(d) ** 0.5
+            if name == "nearest_other_face_median":
+                ratios = sorted(a / b for a, b in zip(x, y))
+                h = len(ratios) // 2
+                row["median_ratio_nearest_other_face_median"] = (
+                    0.5 * (ratios[h - 1] + ratios[h]) if len(ratios) % 2 == 0 else ratios[h])
+        row.update({"source_file": FILE_I, "source_key": "rows/per_shape"})
+        rows.append(row)
+    return rows
+
+
+def i_paired_lookup(sampler: str, shift: float, n_updates: int, cfg: float) -> Row:
+    for r in load_i_paired():
+        if (r["sampler"], r["n_updates"], r["cfg"]) == (sampler, n_updates, cfg) and abs(r["shift"] - shift) < 1e-9:
+            return r
+    raise KeyError((sampler, shift, n_updates, cfg))
+
+
+def load_i_resampling() -> list[Row]:
+    """Experiment I: how much the distribution metrics of one run move when the surface points are redrawn.
+
+    The evaluation was executed twice on the same 210 sets of generated shapes; upstream's point sampler is not
+    seeded by the script, so the two executions use different surface samples. One row per metric.
+    """
+    key = lambda r: (r["mode"], r["s"], r["n_updates"], r["cfg"], r["seed"])  # noqa: E731
+    first = {key(r): r for r in load_json(FILE_I_FIRST)["rows"]}
+    second = {key(r): r for r in load_json(FILE_I)["rows"]}
+    rows = []
+    for name, raw in (("one_nna_cd", "one_nna"), ("mmd_cd", "mmd_cd"), ("cov_cd", "cov_cd"), ("jsd", "jsd")):
+        d = [abs(first[k][raw] - second[k][raw]) for k in sorted(second)]
+        rows.append({"metric": name, "n_runs": len(d), "mean_abs_difference": sum(d) / len(d),
+                     "max_abs_difference": max(d),
+                     "mean_value": sum(second[k][raw] for k in second) / len(second),
+                     "source_file": f"{FILE_I_FIRST}, {FILE_I}", "source_key": "rows"})
+    return rows

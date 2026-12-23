@@ -1,4 +1,4 @@
-"""Logit-normal training tail and Euler evaluation grid (DERIVED)."""
+"""Logit-normal training tail and Euler evaluation grid."""
 
 import pytest
 

@@ -1,4 +1,4 @@
-"""Phase-coherence table (DERIVED)."""
+"""Phase-coherence table."""
 
 import math
 

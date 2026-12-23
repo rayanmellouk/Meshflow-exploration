@@ -1,4 +1,4 @@
-"""Phase coherence of coordinate Fourier features under Gaussian noise (DERIVED).
+"""Phase coherence of coordinate Fourier features under Gaussian noise.
 
 MeshFlow embeds each coordinate ``p`` as ``[p, sin(2^k p), cos(2^k p)]`` for
 octaves ``k = 0 .. 19``: 3 raw + 3 * 2 * 20 = 123 input channels per triangle
@@ -15,7 +15,7 @@ the Gaussian characteristic function gives the expected phase factor
 It measures expected phase coherence, not mutual information or usefulness of
 a channel, and it is not exact for MeshFlow's OT-aligned noise.  The opposite
 trend is the sensitivity of a feature to its input, ``sup |d/dx sin(2^k x)| =
-2^k``.  A PROPOSED (untested) time-dependent gate ``a_k(t) = A_k(t)`` would
+2^k``.  An untested time-dependent gate ``a_k(t) = A_k(t)`` would
 scale that sensitivity to ``2^k a_k(t)``.
 
 Run ``python -m analysis.fourier`` to print the full table.
@@ -29,7 +29,7 @@ from typing import Sequence
 
 #: Number of octaves in the public coordinate embedder (k = 0 .. 19).
 NUM_OCTAVES = 20
-#: Times tabulated in docs/04_fourier.md.
+#: Times tabulated in notes/fourier.md.
 DEFAULT_TIMES: tuple[float, ...] = (0.50, 0.80, 0.90, 0.95, 0.98)
 #: Raw and total embedded channels of one triangle corner (an xyz triple):
 #: 3 raw + 3 coordinates * (sin, cos) * 20 octaves.
@@ -53,7 +53,7 @@ def max_derivative(k: int) -> float:
 
 
 def gated_derivative_scale(k: int, t: float) -> float:
-    """Derivative scale ``2^k a_k(t)`` of a feature gated by ``a_k = A_k`` (PROPOSED)."""
+    """Derivative scale ``2^k a_k(t)`` of a feature gated by ``a_k = A_k``."""
     return max_derivative(k) * phase_coherence(k, t)
 
 
@@ -88,7 +88,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = ap.parse_args(argv)
     times = tuple(args.times)
 
-    print("Phase coherence A_k(t) = exp(-0.5 (2^k (1-t))^2), independent-Gaussian model (DERIVED)")
+    print("Phase coherence A_k(t) = exp(-0.5 (2^k (1-t))^2), independent-Gaussian model")
     print("A printed 0 is floating-point underflow; the factor is strictly positive.\n")
     print("| octave k | period | " + " | ".join(f"t={t:g}" for t in times) + " | max derivative |")
     print("|---:|---:|" + "---:|" * len(times) + "---:|")

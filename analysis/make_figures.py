@@ -1,4 +1,4 @@
-"""Generate every figure of the repository into ``figures/`` (PNG and SVG).
+"""Generate every figure of the repository into ``figures/`` (PNG).
 
 Run from the repository root::
 
@@ -7,8 +7,8 @@ Run from the repository root::
 
 Inputs are only the archived measurements in ``results/raw`` (through
 :mod:`analysis.results`) and the closed-form modules.  No GPU, checkpoint or
-MeshFlow code is needed.  Each figure states in its grey subtitle whether it
-shows MEASURED checkpoint data or a DERIVED formula, and the sample sizes.
+MeshFlow code is needed.  The grey subtitle of each figure gives the experiment
+and the sample sizes.
 
 Visual system (shared by all figures): opaque white surface so that the
 images read on both GitHub themes, one colour-blind-safe categorical palette
@@ -95,7 +95,6 @@ def _setup() -> None:
             "legend.handlelength": 1.6,
             "figure.facecolor": SURFACE,
             "savefig.facecolor": SURFACE,
-            "svg.hashsalt": "meshflow-diagnostics",
         }
     )
 
@@ -118,9 +117,8 @@ def _header(fig: Figure, title: str, subtitle: str) -> None:
 def _save(fig: Figure, name: str) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / f"{name}.png", dpi=200)
-    fig.savefig(FIG_DIR / f"{name}.svg", metadata={"Date": None})
     plt.close(fig)
-    print(f"wrote figures/{name}.png, figures/{name}.svg")
+    print(f"wrote figures/{name}.png")
 
 
 def _late_time_axis(ax: Axes, ticks: Sequence[float], lo: float, hi: float) -> None:
@@ -152,7 +150,7 @@ def fig_shift_effect() -> None:
     _header(
         fig,
         "Label-only time shift (s = 0.3): median nearest-corner distance grows about 16×",
-        "MEASURED · experiment D · free generation on the ShapeNet-bench checkpoint, 16 shapes per setting, same seeds, "
+        "Experiment D · free generation on the ShapeNet-bench checkpoint, 16 shapes per setting, same seeds, "
         "49 Euler updates, raw output\n(no denoiser, no welding). s = 0.3 is a fixed test value, not the paper's "
         "schedule. Proximity is not validity.",
     )
@@ -215,7 +213,7 @@ def fig_contraction_vs_time() -> None:
     _header(
         fig,
         "Copy gaps are closed less and less as the flow approaches the data end",
-        f"MEASURED · experiment A · one forward pass at known OT-aligned states, {N_MESHES} held-out bench meshes × 3 "
+        f"Experiment A · one forward pass at known OT-aligned states, {N_MESHES} held-out bench meshes × 3 "
         "noise seeds, FP32, pooled over\nreference copy pairs. One released checkpoint; no retraining was done to "
         "isolate the cause.",
     )
@@ -279,7 +277,7 @@ def fig_reference_vs_proximity() -> None:
     _header(
         fig,
         "Corners end up near something, but often not near their reference copy",
-        f"MEASURED · experiment C · Euler integration from a known intermediate state at t₀ to t = 1, {N_MESHES} bench "
+        f"Experiment C · Euler integration from a known intermediate state at t₀ to t = 1, {N_MESHES} bench "
         "meshes, 1 noise seed, CFG 1, BF16 autocast,\nno post-processing. Three separate per-slot statistics "
         f"(not stacked, not nested); threshold {THRESHOLD:.4f} of the bounding box.\nA nearby non-copy may belong to "
         "a valid alternative triangulation: the reference mesh is not the only correct output.",
@@ -319,9 +317,9 @@ def fig_fourier_phase_coherence() -> None:
     _header(
         fig,
         "High Fourier octaves: expected phase coherence ≈ 0 while input sensitivity grows as 2ᵏ",
-        "DERIVED · closed form under independent Gaussian noise (not MeshFlow's OT-aligned noise): "
+        "Closed form under independent Gaussian noise (not MeshFlow's OT-aligned noise): "
         "Aₖ(t) = exp(−½ (2ᵏ(1−t))²).\nNot a measurement of the checkpoint (see experiment F for the ablation); "
-        "coherence is not information content. The gate is PROPOSED, untested.",
+        "coherence is not information content. The gate is untested.",
     )
     ax.axvspan(7.5, 19.5, color="#f4f4f4", lw=0, zorder=0)
     ax.text(13.5, 1.045, f"octaves 8–19: {fourier.channels_in_octaves(8)} of {fourier.TOTAL_CHANNELS} input channels",
@@ -373,7 +371,7 @@ def fig_ideal_euler_residual() -> None:
     _header(
         fig,
         f"With an ideal field, {m} shifted-label Euler updates still leave {100 * resid:.1f}% of a copy gap",
-        f"DERIVED · scalar toy model of the gap between two copies under the ideal relative velocity −d/(1−t); "
+        f"Scalar toy model of the gap between two copies under the ideal relative velocity −d/(1−t); "
         f"s = {s:g}, {m} updates.\nNo network output is involved here; the checkpoint run of the consistent grid is "
         "experiment G.",
     )
@@ -425,7 +423,7 @@ def fig_copy_selectivity() -> None:
     _header(
         fig,
         "A slot is about as sensitive to its true copy as to the other corners of the copy's face",
-        "MEASURED · experiments B (autograd) and B2 (central finite differences) · 8 bench meshes × 24 targets = 192 "
+        "Experiments B (autograd) and B2 (central finite differences) · 8 bench meshes × 24 targets = 192 "
         "targets, 1 noise seed, FP32.\nS = sensitivity (Frobenius norm of the 3×3 Jacobian) of the target's velocity "
         "to its true copy ÷ mean sensitivity to the two other corners of the copy's face.",
     )
@@ -487,7 +485,7 @@ def fig_local_global_response() -> None:
     _header(
         fig,
         "Response to a single other slot or face is more than a hundred times smaller than the self-response",
-        "MEASURED · experiment E · 8 bench meshes × 16 target slots, central finite differences (δ = 0.1 token ≈ 0.019 "
+        "Experiment E · 8 bench meshes × 16 target slots, central finite differences (δ = 0.1 token ≈ 0.019 "
         "of box), FP32, 1 noise seed.\nMean signed follow coefficient trace(J)/3 ± 1 SE; SEs treat perturbations as "
         "independent (optimistic). Controls are not exactly distance-matched.",
     )
@@ -540,7 +538,7 @@ def fig_training_time_tail() -> None:
     _header(
         fig,
         "Training rarely visits the late times at which the sampler takes its last steps",
-        "DERIVED · released config: logit-normal training times, T = sigmoid(Z), Z ~ N(0, 1), so P(T > a) = 1 − Φ(logit a). "
+        "Released config: logit-normal training times, T = sigmoid(Z), Z ~ N(0, 1), so P(T > a) = 1 − Φ(logit a). "
         "Sampler: Euler on linspace(0, 1, 50),\ni.e. 49 evaluations at n/49. The two densities need not match; "
         "the comparison only shows how thin the training tail is.",
     )
@@ -596,7 +594,7 @@ def fig_error_coherence() -> None:
     _header(
         fig,
         "Nearby distinct vertices share endpoint errors as much as reference copies do",
-        f"MEASURED · experiment A · {N_MESHES} bench meshes × 3 noise seeds, FP32. κ = E‖e₁ − e₂‖² / E(‖e₁‖² + ‖e₂‖²) "
+        f"Experiment A · {N_MESHES} bench meshes × 3 noise seeds, FP32. κ = E‖e₁ − e₂‖² / E(‖e₁‖² + ‖e₂‖²) "
         "for the one-step endpoint errors of a pair:\n0 = identical errors, 1 = uncorrelated. Distances are in the clean reference "
         "geometry; no causal claim.",
     )
@@ -647,7 +645,7 @@ def fig_fourier_ablation() -> None:
     _header(
         fig,
         "Zeroing Fourier octaves 4–19 changes the released network's output by under 2%",
-        f"MEASURED · experiment F · same states as experiment A ({N_MESHES} held-out bench meshes × 3 noise seeds, "
+        f"Experiment F · same states as experiment A ({N_MESHES} held-out bench meshes × 3 noise seeds, "
         "FP32), octaves rescaled before the embedder MLP.\nThe network was never trained with these ablations: this "
         "shows what the released weights use, not what a gated model would learn.",
     )
@@ -696,7 +694,7 @@ def fig_fourier_jacobian() -> None:
     _header(
         fig,
         "Without octaves 8–19, autograd sensitivity drops to the finite-difference level",
-        "MEASURED · experiment F · autograd Jacobian norms of experiment B (8 bench meshes × 24 targets, FP32), "
+        "Experiment F · autograd Jacobian norms of experiment B (8 bench meshes × 24 targets, FP32), "
         "recomputed with Fourier octaves zeroed in the\nreleased network; finite differences are experiment B2 "
         "(step 0.05 token). Median Frobenius norm of the 3×3 block, model units.",
     )
@@ -732,7 +730,7 @@ def fig_consistent_shift() -> None:
     _header(
         fig,
         "Shifting the integration grid with the labels removes the damage of the label-only shift",
-        "MEASURED · experiment G · free generation, 16 shapes, 49 Euler updates, released checkpoint (EMA), BF16. "
+        "Experiment G · free generation, 16 shapes, 49 Euler updates, released checkpoint (EMA), BF16. "
         "Distance from each generated corner to the\nnearest corner of another face, bounding-box units. "
         "s = 1 is the unshifted sampler. Proximity is not a mesh-quality metric.",
     )
@@ -794,7 +792,7 @@ def fig_interpretability() -> None:
     _header(
         fig,
         "Inside the transformer: local attention, no single necessary layer, weak copy identity",
-        f"MEASURED · experiment H · released checkpoint, {N_MESHES} held-out bench meshes, one noise seed, FP32. "
+        f"Experiment H · released checkpoint, {N_MESHES} held-out bench meshes, one noise seed, FP32. "
         "Linear probes: fitted on 42 meshes,\nscored on 14 others. A probe shows what is linearly readable "
         "from activations, not what the network uses.",
     )
@@ -851,6 +849,66 @@ def fig_interpretability() -> None:
     _save(fig, "interpretability")
 
 
+def fig_sampler_benchmark() -> None:
+    """Experiment I: step-count sweep of three samplers, mesh statistics after welding and upstream 1-NNA."""
+    steps = (8, 12, 16, 24, 32, 49)
+    L = results.i_summary_lookup
+    fig, (ax, bx, cx) = _figure(ncols=3, height=5.2, wspace=0.34)
+    _header(
+        fig,
+        "Fewer steps cost connectivity, not shape; the consistent grid recovers part of it",
+        f"Experiment I · released checkpoint, {N_MESHES} shapes per run, 5 seeds (mean ± s.d.), BF16. "
+        "Manifold edges: share of edges with exactly two\nfaces after welding corners within 0.002 box units. "
+        "1-NNA: upstream evaluation code, 2048 surface points, against the 56 test meshes.",
+    )
+    series = (("none", 1.0, INK2, "o", "unshifted"), ("consistent", 0.5, ORANGE, "s", "consistent grid, s = 0.5"),
+              ("consistent", 0.3, BLUE, "o", "consistent grid, s = 0.3"))
+    for axis, cfg in ((ax, 1.0), (bx, 2.0)):
+        for mode, s, col, mk, label in series:
+            rows = [L(mode, s, m, cfg) for m in steps]
+            axis.errorbar(steps, [r["manifold_edges_r0.002_mean"] for r in rows],
+                          yerr=[r["manifold_edges_r0.002_std"] for r in rows],
+                          color=col, marker=mk, capsize=2.5, elinewidth=1.1, label=label)
+        ref = L("none", 1.0, 49, cfg)["manifold_edges_r0.002_mean"]
+        axis.axhline(ref, color=INK2, lw=1, ls=(0, (4, 3)))
+        axis.text(8, ref + 0.012, "unshifted, 49 updates", fontsize=8.2, color=INK2, ha="left", va="bottom")
+        axis.set_xscale("log")
+        axis.set_xticks(steps)
+        axis.set_xticklabels([str(m) for m in steps])
+        axis.xaxis.set_minor_formatter(NullFormatter())
+        axis.minorticks_off()
+        axis.set_ylim(0, 0.72)
+        axis.set_xlabel("Euler updates")
+        axis.set_title(f"Manifold edges after welding, CFG {cfg:g}")
+    ax.set_ylabel("share of manifold edges (test meshes: 0.94)")
+    ax.legend(loc="lower right", fontsize=8.2)
+
+    cfg = 1.0
+    draws = [r["one_nna_cd"] for r in results.load_i_reference_distribution()]
+    cx.axhspan(min(draws), max(draws), color=GRID, zorder=0)
+    cx.text(49, min(draws) + 0.008, "56 training meshes, 5 draws", fontsize=8.2, color=INK2, ha="right",
+            va="bottom")
+    for mode, s, col, mk, label in series[:1] + series[2:]:
+        rows = [L(mode, s, m, cfg) for m in steps]
+        cx.errorbar(steps, [r["one_nna_cd_mean"] for r in rows], yerr=[r["one_nna_cd_std"] for r in rows],
+                    color=col, marker=mk, capsize=2.5, elinewidth=1.1, label=label)
+    lab = [L("label", 0.3, m, cfg) for m in (12, 24, 49)]
+    cx.errorbar((12, 24, 49), [r["one_nna_cd_mean"] for r in lab], yerr=[r["one_nna_cd_std"] for r in lab],
+                color=MAGENTA, marker="D", capsize=2.5, elinewidth=1.1, label="label-only shift, s = 0.3")
+    cx.axhline(0.5, color=AXIS, lw=1.2)
+    cx.set_xscale("log")
+    cx.set_xticks(steps)
+    cx.set_xticklabels([str(m) for m in steps])
+    cx.minorticks_off()
+    cx.set_ylim(0.36, 0.9)
+    cx.set_xlabel("Euler updates")
+    cx.set_ylabel("1-NNA (0.5 is ideal, lower is better)")
+    cx.set_title("Shape distribution, CFG 1")
+    cx.legend(loc="upper left", fontsize=8.2)
+    fig.subplots_adjust(bottom=0.12)
+    _save(fig, "sampler_benchmark")
+
+
 FIGURES: dict[str, Callable[[], None]] = {
     "shift_effect": fig_shift_effect,
     "contraction_vs_time": fig_contraction_vs_time,
@@ -865,6 +923,7 @@ FIGURES: dict[str, Callable[[], None]] = {
     "fourier_jacobian": fig_fourier_jacobian,
     "consistent_shift": fig_consistent_shift,
     "interpretability": fig_interpretability,
+    "sampler_benchmark": fig_sampler_benchmark,
 }
 
 

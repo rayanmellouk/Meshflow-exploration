@@ -1,4 +1,4 @@
-"""Ideal copy-contraction under the label-only time shift (DERIVED).
+"""Ideal copy-contraction under the label-only time shift.
 
 Setting. Two triangle-soup slots ``a`` and ``b`` that are copies of the same
 clean vertex have a gap ``d(t) = x_a(t) - x_b(t)``.  Along the linear
@@ -129,7 +129,7 @@ def consistent_grid_trajectory(
     ``d_{n+1} = d_n (1 - (tau_{n+1} - tau_n) / (1 - tau_n)) = d_n (1 - tau_{n+1}) / (1 - tau_n)``.
 
     The product telescopes to ``1 - tau_m = 0``.  Returns ``m + 1`` pairs
-    ``(tau_n, d_n / d_0)``.  PROPOSED sampler; it was not run on the checkpoint.
+    ``(tau_n, d_n / d_0)``.  This is the sampler of experiment G.
     """
     # The end point is pinned to exactly 1, as a solver grid would be
     # (phi(1) = 1 analytically; the float expression can be off by one ulp).
@@ -186,7 +186,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = ap.parse_args(argv)
     m, s = args.updates, args.shift
 
-    print(f"Ideal copy-contraction model (DERIVED), m = {m} Euler updates, shift s = {s:g}\n")
+    print(f"Ideal copy-contraction model, m = {m} Euler updates, shift s = {s:g}\n")
     print("Label shift phi_s(t) seen by the network at solver time t:")
     for t in (0.5, 0.8, 0.9, 0.95, 0.98):
         print(f"  t = {t:<4g} -> phi = {phi(t, s):.5f}   phi' = {dphi(t, s):.4f}")

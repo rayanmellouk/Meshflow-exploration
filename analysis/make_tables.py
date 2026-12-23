@@ -4,9 +4,8 @@ Run from the repository root::
 
     python -m analysis.make_tables
 
-One CSV per experiment (MEASURED) plus three small analytic tables (DERIVED).
-Values are written at full precision; rounding is left to the reader.  The
-column documentation lives in ``results/tables/README.md``.
+One CSV per experiment part, plus three small analytic tables.  Values are
+written at full precision.
 """
 
 from __future__ import annotations
@@ -87,6 +86,13 @@ TABLES: dict[str, Callable[[], list[Row]]] = {
     "exp_H_layer_readout.csv": results.load_h_readout,
     "exp_H_probe_position.csv": results.load_h_probe_position,
     "exp_H_probe_copy_identity.csv": results.load_h_probe_copy,
+    "exp_I_benchmark_runs.csv": results.load_i_runs,
+    "exp_I_benchmark_weld.csv": results.load_i_weld,
+    "exp_I_benchmark_summary.csv": results.load_i_summary,
+    "exp_I_benchmark_paired.csv": results.load_i_paired,
+    "exp_I_evaluation_resampling.csv": results.load_i_resampling,
+    "exp_I_reference_weld.csv": results.load_i_reference_weld,
+    "exp_I_reference_distribution.csv": results.load_i_reference_distribution,
     "analytic_ideal_contraction.csv": _contraction_rows,
     "analytic_fourier_phase_coherence.csv": fourier.table,
     "analytic_time_sampling.csv": time_sampling.table,
