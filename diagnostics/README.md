@@ -11,6 +11,7 @@ These scripts produced everything in [`results/raw`](../results/raw). They canno
 | [`exp5_sampler_benchmark.py`](exp5_sampler_benchmark.py) | experiment I: step sweep with distribution metrics and welding statistics |
 | [`exp6_connectivity_head.py`](exp6_connectivity_head.py) | experiment J: a small pairwise head trained on frozen activations, used for welding |
 | [`exp6_nearest_training_mesh.py`](exp6_nearest_training_mesh.py) | experiment J, CPU: Chamfer distance of generated shapes to the nearest training mesh |
+| [`exp7_training_meshes.py`](exp7_training_meshes.py) | experiment K: parts A, B, B2, C, E of exp1 on 56 training meshes |
 | [`exp1_export_tables.py`](exp1_export_tables.py) | rounds the exp1 JSON files into small tables (`results/raw/dash`) |
 
 `exp1_*` are kept exactly as they were run. `exp2` to `exp6` import `exp1_copy_diagnostics.py` and reuse its mesh loading, states and metrics.
@@ -188,6 +189,16 @@ It needs `exp1_copy_diagnostics.py`, `exp4_interpretability.py` (hooks) and `exp
 `exp6_nearest_training_mesh.py` samples 2048 surface points per shape and reports the Chamfer distance (mean of the two directed mean distances) to the nearest training mesh, for generated shapes, test meshes, and training meshes leave-one-out, plus each training mesh against a second sample of itself as the noise floor.
 
 Results and interpretation: [notes/connectivity_head.md](../notes/connectivity_head.md).
+
+## Experiment K: `exp7_training_meshes.py`
+
+```bash
+python tools/exp7_training_meshes.py --parts A,B,B2,E,C --out output/exp7   # 1715 s on an RTX 4080 Laptop GPU
+```
+
+A wrapper around `exp1_copy_diagnostics.py`: it replaces the mesh loader by one that returns 56 training meshes (NumPy seed 0 among the 499 training meshes with more than 20 and fewer than 800 faces) and calls the original `main`, so flags, metrics, seeds and precision are those of exp1. The log line of exp1 still prints "test meshes". Output: `<out>/exp1_ABB2EC.json`, archived as `results/raw/exp7_training_meshes.json`.
+
+Results and interpretation: [notes/training_meshes.md](../notes/training_meshes.md).
 
 ## Export script
 

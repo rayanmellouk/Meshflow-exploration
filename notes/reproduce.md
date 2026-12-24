@@ -124,7 +124,7 @@ Not recorded: checkpoint checksum and training step, mesh identifiers (taken fro
 
 Both B2 steps and the E step are larger than the proximity threshold, so those probes are finite perturbations and not derivatives. Against a 2.0-wide box, which is what the released dataset code implies, the radius would be 0.0075 instead of 0.0079. I kept 0.0079 because the archived runs used it (details in [paper_vs_code.md](paper_vs_code.md)).
 
-## Experiments F, G, H, I, J
+## Experiments F, G, H, I, J, K
 
 These were run later, in an unmodified upstream checkout at `cd7b47d` with the corresponding script copied to `tools/`. Environment: Python 3.12, PyTorch 2.12.1+cu130, NVIDIA GeForce RTX 4080 Laptop GPU, no FlashAttention (SDPA fallback). Checkpoint and data as above.
 
@@ -138,6 +138,7 @@ F uses [`diagnostics/exp2_fourier_ablation.py`](../diagnostics/exp2_fourier_abla
 | I, evaluation | `python tools/exp5_sampler_benchmark.py eval` | upstream `tools/point_evaluation.py` functions, 2048 points per shape; welding statistics on CPU | `results/raw/exp5_benchmark.json`, `log_exp5_eval.txt` | about 22 min |
 | J, head | `python tools/exp6_connectivity_head.py --pause 20` | heads trained on 449 training meshes (2000 steps, 3 seeds) and on 4 folds of the test meshes (800 steps); scored on 56 test meshes × 3 noise draws; generation with 5 seeds, BF16 | `results/raw/exp6_connectivity_head.json`, `log_exp6.txt` | 1259 s training + 3728 s for the rest |
 | J, nearest training mesh | `python tools/exp6_nearest_training_mesh.py` | 2048 points per shape, CPU; uses the soups of I | `results/raw/exp6_nearest_training_mesh.json`, `log_exp6_nearest_training_mesh.txt` | not timed (the machine slept during the run) |
+| K (A, B, B2, C, E on training meshes) | `python tools/exp7_training_meshes.py --parts A,B,B2,E,C --out output/exp7` | the exp1 protocol on 56 training meshes | `results/raw/exp7_training_meshes.json`, `log_exp7.txt` | 1715 s |
 
 `--pause` only inserts idle time between settings. The unshifted and label-only rows of G repeat Experiment D on this hardware (median 0.00083 and 0.01207 at guidance 1, against 0.00078 and 0.0123 in the archived runs). The intact-model rows of H reproduce Experiment A at $t = 0.5, 0.8, 0.95$ with a single seed.
 

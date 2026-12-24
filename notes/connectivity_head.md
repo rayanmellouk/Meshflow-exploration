@@ -66,7 +66,7 @@ This also explains a number in Experiment I. Generated corners have a median nea
 
 ## What this means for the earlier experiments
 
-Experiments A to E and H measure the model on noised *test* meshes. Those results stand as measurements, but they describe the model off its training set: there, by t = 0.5, it is already heading somewhere other than the reference (position error 0.068 at the end), so the low share of true copies among nearest corners in Experiment C (22.5%) partly reflects that the model does not reconstruct the test mesh at all. Generation happens in the other regime, close to memorised shapes, where copies end 0.001 apart. I have not rerun A to E on training meshes. The contraction slope, selectivity and probe numbers could look different there, and I would not carry them over without measuring.
+Experiments A to E and H measure the model on noised *test* meshes. Those results stand as measurements, but they describe the model off its training set: there, by t = 0.5, it is already heading somewhere other than the reference (position error 0.068 at the end), so the low share of true copies among nearest corners in Experiment C (22.5%) partly reflects that the model does not reconstruct the test mesh at all. Generation happens in the other regime, close to memorised shapes, where copies end 0.001 apart. I reran A, B, C and E on training meshes afterwards, in [Experiment K](training_meshes.md): the outcomes change (contraction near ideal, nearest corner a true copy for 74% of corners), the lack of copy selectivity does not.
 
 ## The head on test meshes
 

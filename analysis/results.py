@@ -111,10 +111,10 @@ def run_metadata() -> Row:
 
 
 # --------------------------------------------------------------------------- A
-def load_a() -> list[Row]:
+def load_a(file: str = FILE_A) -> list[Row]:
     """Experiment A, one row per time ``t`` (FP32, 56 meshes x 3 noise seeds)."""
     rows = []
-    for r in load_json(FILE_A)["A_fp32"]:
+    for r in load_json(file)["A_fp32"]:
         rows.append(
             {
                 "t": r["t"],
@@ -134,10 +134,10 @@ def load_a() -> list[Row]:
     return rows
 
 
-def load_a_kappa() -> list[Row]:
+def load_a_kappa(file: str = FILE_A) -> list[Row]:
     """Experiment A error coherence, long format: one row per (t, pair group)."""
     rows = []
-    for r in load_json(FILE_A)["A_fp32"]:
+    for r in load_json(file)["A_fp32"]:
         for raw, name in KAPPA_GROUPS.items():
             rows.append({"t": r["t"], "pair_group": name, "kappa": r[f"kappa_{raw}"]})
     return rows
@@ -166,10 +166,10 @@ def load_a_kappa_by_distance() -> list[Row]:
 
 
 # ----------------------------------------------------------------------- B, B2
-def load_b() -> list[Row]:
+def load_b(file: str = FILE_BCD) -> list[Row]:
     """Experiment B (autograd Jacobian norms), one row per time."""
     rows = []
-    for r in load_json(FILE_BCD)["B"]:
+    for r in load_json(file)["B"]:
         rows.append(
             {
                 "t": r["t"],
@@ -188,10 +188,10 @@ def load_b() -> list[Row]:
     return rows
 
 
-def load_b2() -> list[Row]:
+def load_b2(file: str = FILE_B2C) -> list[Row]:
     """Experiment B2 (central finite differences), one row per (delta, t)."""
     rows = []
-    for r in load_json(FILE_B2C)["B2"]:
+    for r in load_json(file)["B2"]:
         rows.append(
             {
                 "t": r["t"],
@@ -294,10 +294,10 @@ def d_median_ratio(cfg: float) -> float:
 
 
 # --------------------------------------------------------------------------- E
-def load_e() -> list[Row]:
+def load_e(file: str = FILE_E) -> list[Row]:
     """Experiment E (local/global directional response), one row per (t, source group)."""
     rows = []
-    for r in load_json(FILE_E)["E"]:
+    for r in load_json(file)["E"]:
         rows.append(
             {
                 "t": r["t"],
@@ -1111,3 +1111,55 @@ def j_nearest_lookup(shapes: str) -> Row:
         if r["shapes"] == shapes:
             return r
     raise KeyError(shapes)
+
+
+# --------------------------------------------------------------------------- experiment K
+FILE_K = "exp7_training_meshes.json"
+K_SETS = (("test", None), ("training", FILE_K))
+
+
+def _k_both(loader, test_file: str) -> list[Row]:
+    rows = []
+    for name, file in K_SETS:
+        src = file or test_file
+        rows += [{"meshes": name, **r, "source_file": src} for r in loader(src)]
+    return rows
+
+
+def load_k_onestep() -> list[Row]:
+    """Experiment K: the one-step metrics of A on 56 test meshes and on 56 training meshes."""
+    return _k_both(load_a, FILE_A)
+
+
+def load_k_kappa() -> list[Row]:
+    """Experiment K: error coherence of A per pair group, test and training meshes."""
+    return _k_both(load_a_kappa, FILE_A)
+
+
+def load_k_jacobian() -> list[Row]:
+    """Experiment K: autograd copy selectivity (B), 8 test and 8 training meshes."""
+    return _k_both(load_b, FILE_BCD)
+
+
+def load_k_finite_difference() -> list[Row]:
+    """Experiment K: finite-difference copy selectivity (B2), 8 test and 8 training meshes."""
+    return _k_both(load_b2, FILE_B2C)
+
+
+def load_k_response() -> list[Row]:
+    """Experiment K: response to group perturbations (E), 8 test and 8 training meshes."""
+    return _k_both(load_e, FILE_E)
+
+
+def load_k_integration() -> list[Row]:
+    """Experiment K: integration from known states (C, no shift), test and training meshes."""
+    rows = [{"meshes": "test", **_c_row(r, 0.0, FILE_B2C)} for r in load_json(FILE_B2C)["C"]]
+    rows += [{"meshes": "training", **_c_row(r, 0.0, FILE_K)} for r in load_json(FILE_K)["C"]]
+    return rows
+
+
+def k_lookup(rows: list[Row], meshes: str, **keys) -> Row:
+    for r in rows:
+        if r["meshes"] == meshes and all(r[k] == v for k, v in keys.items()):
+            return r
+    raise KeyError((meshes, keys))

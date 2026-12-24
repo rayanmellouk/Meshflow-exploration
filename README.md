@@ -28,7 +28,7 @@ Even in the best case generated shapes reach about 79% manifold edges, where the
 
 ### The model does not seem to know which corners belong together
 
-Starting from noised test meshes, where the true connectivity is known:
+Starting from noised test meshes, where the true connectivity is known (the same on training meshes is further down, and differs):
 
 - copies are pulled together less and less towards the end: the contraction between true copies is 0.910 of the ideal at t = 0.50 and 0.296 at t = 0.99;
 - a corner reacts to its true copy about as much as to the two other corners of the copy's face (selectivity 0.91 to 1.02, where 1 is no preference), both with autograd and with finite perturbations;
@@ -50,9 +50,17 @@ With Gaussian noise the expected phase coherence of octave k is exp(−½·(2ᵏ
 
 I trained a small pairwise head (85k parameters) on the frozen network to predict which nearby corners are copies of one vertex, and used it to weld in place of a radius. On unseen meshes it beats the best radius modestly (pair F1 0.45 → 0.50 to 0.55 after one last sampler step), and most of that comes from distances and local scale: the network's features add about 0.04. When the model itself leaves copies far apart, no welding rule recovers the connectivity (F1 below 0.18).
 
-The more useful result was a side effect. Starting from a half-noised mesh, the sampler ends with copies 0.0011 apart on training meshes and 0.028 apart on test meshes, 24 times further. And 85% of the samples generated from noise are as close to some training mesh as that mesh is to a re-sampling of its own surface (30% for test meshes). So this checkpoint, trained on 499 benches, mostly reproduces them. The experiments above that use noised test meshes describe the model away from its training set, which is not where generation happens; I have not rerun them on training meshes.
+The more useful result was a side effect. Starting from a half-noised mesh, the sampler ends with copies 0.0011 apart on training meshes and 0.028 apart on test meshes, 24 times further. And 85% of the samples generated from noise are as close to some training mesh as that mesh is to a re-sampling of its own surface (30% for test meshes). So this checkpoint, trained on 499 benches, mostly reproduces them.
 
 ![Train/test gap, distance to the nearest training mesh, welding scores](figures/connectivity_head.png)
+
+### What changes on training meshes, and what does not
+
+Because of this I reran the one-step, Jacobian and integration experiments on 56 training meshes. The outcomes change completely: contraction between copies stays at 0.99 of the ideal up to t = 0.95 (0.81 at t = 0.99, against 0.30 on test meshes), the one-step estimate is 0.0013 from the reference at t = 0.5 (0.048 on test meshes), and after integrating from t = 0.5 the nearest corner is a true copy for 74% of corners instead of 22%.
+
+The mechanism does not change. A corner is still no more sensitive to its copy than to the other corners of the copy's face (selectivity 1.01 to 1.04). So on shapes the model has stored, copies meet because each corner is sent to the right position on its own, and on new shapes they do not meet because the positions are wrong. The numbers in the third finding above are measured on test meshes and should be read that way.
+
+![Experiments A, B and C on training meshes against test meshes](figures/training_meshes.png)
 
 ## Where things are
 
@@ -66,6 +74,7 @@ The more useful result was a side effect. Starting from a half-noised mesh, the 
 | [notes/interpretability.md](notes/interpretability.md) | attention patterns, knockouts, probes (H) |
 | [notes/sampler_benchmark.md](notes/sampler_benchmark.md) | the 210-run benchmark with distribution metrics and welding statistics (I) |
 | [notes/connectivity_head.md](notes/connectivity_head.md) | a trained welding head on frozen features, the train/test gap and nearest training meshes (J) |
+| [notes/training_meshes.md](notes/training_meshes.md) | experiments A, B, C, E rerun on training meshes (K) |
 | [notes/paper_vs_code.md](notes/paper_vs_code.md) | where the public code differs from the paper, with pointers into upstream |
 | [notes/ideas.md](notes/ideas.md) | things I would try next |
 | [notes/reproduce.md](notes/reproduce.md) | how to rerun everything |
@@ -89,7 +98,7 @@ python -m pytest -q
 - Corner proximity is a precondition for welding, not mesh quality. The welding statistics use a simple transitive radius merge, not the paper's post-processing, which relies on a denoiser that is not released.
 - The step saving from the consistent grid depends on the tolerance: 24 steps match 49 plain ones for welds up to 0.002 at guidance scale 1, not at 0.004, and the gain is smaller at guidance scale 2.
 - The octave ablation and the attention knockouts are done on weights that were never trained that way, and the probes are linear. They describe what this checkpoint relies on, not what a retrained model would do.
-- The checkpoint is close to memorising its 499 training meshes (see the last finding). Experiments A to E and H use noised test meshes, where the model behaves differently from generation. They are valid as measurements on unseen shapes; I would not assume they hold on training meshes.
+- The checkpoint is close to memorising its 499 training meshes. Experiments A to E and H use noised test meshes; A, B, C and E were repeated on training meshes (last finding), F and H were not.
 - The architectural ideas in [notes/ideas.md](notes/ideas.md) are untested.
 
 ## Credits

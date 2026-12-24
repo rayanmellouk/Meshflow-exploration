@@ -974,6 +974,64 @@ def fig_connectivity_head() -> None:
     _save(fig, "connectivity_head")
 
 
+def fig_training_meshes() -> None:
+    """Experiment K: parts A, B and C on training meshes against the archived test-mesh runs."""
+    L = results.k_lookup
+    a, b, c = results.load_k_onestep(), results.load_k_jacobian(), results.load_k_integration()
+    ts = (0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99)
+    x = [1 - t for t in ts]
+    sets = (("test", ORANGE, "s", "test meshes"), ("training", BLUE, "o", "training meshes"))
+    fig, (ax, bx, cx) = _figure(ncols=3, height=5.2, wspace=0.36)
+    _header(
+        fig,
+        "On its training meshes the model is close to the ideal field, and still not copy-selective",
+        f"Experiment K · the code of experiments A, B and C, unchanged, on {N_MESHES} training meshes "
+        f"against the archived runs on the {N_MESHES} test meshes.\nA: 3 noise seeds, FP32. "
+        "B: 8 meshes with at most 300 faces, autograd. C: Euler integration from a known state, BF16.",
+    )
+    for name, col, mk, label in sets:
+        ax.plot(x, [L(a, name, t=t)["projection_coefficient_c"] for t in ts], color=col, marker=mk, label=label)
+        bx.plot(x, [L(a, name, t=t)["endpoint_error_median"] for t in ts], color=col, marker=mk, label=label)
+    ax.axhline(1.0, color=INK2, lw=1, ls=(0, (4, 3)))
+    _late_time_axis(ax, (0.1, 0.5, 0.8, 0.9, 0.95, 0.98, 0.99), 0.07, 0.992)
+    ax.set_xlabel("flow time t (log scale in 1 − t)")
+    ax.set_ylim(0, 1.12)
+    ax.set_ylabel("projection coefficient c(t) (1 = ideal)")
+    ax.set_title("Contraction between copies")
+    ax.legend(loc="lower left", fontsize=8.4)
+    bx.plot(x, [L(a, "test", t=t)["no_action_error_median"] for t in ts], color=NEUTRAL, marker="D", ms=4.5,
+            label="no action (keep $x_t$)")
+    bx.set_yscale("log")
+    _late_time_axis(bx, (0.1, 0.5, 0.8, 0.9, 0.95, 0.98, 0.99), 0.07, 0.992)
+    bx.set_xlabel("flow time t (log scale in 1 − t)")
+    bx.set_ylim(3e-4, 0.6)
+    bx.set_ylabel("median error of the one-step estimate (box units)")
+    bx.set_title("Endpoint estimate")
+    bx.legend(loc="upper right", fontsize=8.2)
+
+    t0s = (0.5, 0.8, 0.9, 0.95)
+    w = 0.36
+    for k, (name, col, _, label) in enumerate(sets):
+        vals = [L(c, name, t0=t)["frac_slots_nearest_is_true_copy"] for t in t0s]
+        xs = [i + (k - 0.5) * w for i in range(len(t0s))]
+        cx.bar(xs, vals, width=w, color=col, label=f"nearest corner is a true copy, {label.split()[0]}")
+        for xx, v in zip(xs, vals):
+            cx.text(xx, v - 0.02, f"{v:.2f}", ha="center", va="top", fontsize=7.6, color="white")
+    for name, col, mk, label in sets:
+        cx.plot(range(len(t0s)), [L(b, name, t=t)["selectivity_geomean"] for t in t0s], color=INK if name == "training" else INK2,
+                marker=mk, ls=(0, (3, 2)), lw=1.4, ms=5, label=f"copy selectivity (B), {label.split()[0]}")
+    cx.set_xticks(range(len(t0s)))
+    cx.set_xticklabels([f"{t:g}" for t in t0s])
+    cx.set_ylim(0, 1.45)
+    cx.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    cx.set_xlabel("start time t₀ (bars) · time t (lines)")
+    cx.set_ylabel("share of corners (bars) · selectivity, 1 = none (lines)")
+    cx.set_title("Outcome against mechanism")
+    cx.legend(loc="upper left", fontsize=7.4)
+    fig.subplots_adjust(bottom=0.14)
+    _save(fig, "training_meshes")
+
+
 FIGURES: dict[str, Callable[[], None]] = {
     "shift_effect": fig_shift_effect,
     "contraction_vs_time": fig_contraction_vs_time,
@@ -990,6 +1048,7 @@ FIGURES: dict[str, Callable[[], None]] = {
     "interpretability": fig_interpretability,
     "sampler_benchmark": fig_sampler_benchmark,
     "connectivity_head": fig_connectivity_head,
+    "training_meshes": fig_training_meshes,
 }
 
 

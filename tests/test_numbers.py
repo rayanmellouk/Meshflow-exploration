@@ -59,3 +59,17 @@ def test_connectivity_head():
     assert N("test")["frac_below_train_self_q90"] == pytest.approx(0.304, abs=1e-3)
     G = results.j_generation_lookup
     assert G("none", "geo")["degenerate_faces"] < G("none", "radius_paper")["degenerate_faces"]
+
+
+def test_training_meshes():
+    L = results.k_lookup
+    a, b, c = results.load_k_onestep(), results.load_k_jacobian(), results.load_k_integration()
+    assert L(a, "test", t=0.99)["projection_coefficient_c"] == pytest.approx(0.296, abs=1e-3)
+    assert L(a, "training", t=0.99)["projection_coefficient_c"] == pytest.approx(0.813, abs=1e-3)
+    assert L(a, "training", t=0.5)["endpoint_error_median"] == pytest.approx(0.0013, abs=1e-4)
+    assert L(c, "test", t0=0.5)["frac_slots_nearest_is_true_copy"] == pytest.approx(0.225, abs=1e-3)
+    assert L(c, "training", t0=0.5)["frac_slots_nearest_is_true_copy"] == pytest.approx(0.742, abs=1e-3)
+    # copy selectivity stays near 1 on both splits
+    for meshes in ("test", "training"):
+        for t in (0.5, 0.8, 0.9, 0.95, 0.98):
+            assert 0.9 < L(b, meshes, t=t)["selectivity_geomean"] < 1.06
