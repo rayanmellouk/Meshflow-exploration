@@ -31,6 +31,8 @@ A local V → V version would keep the face attention and add vertex-level atten
 - Early in the flow, spatial neighbourhoods in the noisy state mean little. The sub-layer could be gated by time, or the neighbourhoods defined on a detached endpoint estimate.
 - With the same-face bias and the retained face sub-layer, the block is not equivariant to all of $`S_{3N}`$. That larger symmetry is what the paper's vertex-equivariant baseline has, and it cannot distinguish two different groupings of the same points into faces.
 
+I tried a small version of this on top of the frozen table checkpoint ([Experiment M](coupling_adapter.md)): a two-block module over the 32 nearest corners in the endpoint estimate. With a term on the gap between copies it does make copies meet (61% of pairs within the merge radius against 31%), (the same module without the cross-face neighbours narrows the gaps but puts no more pairs under the radius), but it pulls non-copies together as well and does not change which corner ends up nearest. So what is still untested is the end-to-end version, and a loss that says which neighbours not to merge with.
+
 The richer-pooling control would be
 
 ```math
@@ -124,5 +126,5 @@ The conditioning vector could be extended with a label embedding, $`c=e_t(t)+e_N
 
 ### Follow-ups to the existing diagnostics
 
-- Rerun the checkpoint diagnostics of the [experiments notes](experiments.md) (parts A to E, "Experiment 1" in the script names) on the chair, table and lamp checkpoints, with several noise seeds for parts B to E.
+- Parts A, B, B2, C and E now exist for the other released checkpoints ([Experiment L](cross_checkpoint.md)), with one noise seed for B, B2, C and E. Part D (free generation) and several seeds there are still to do.
 - Fine-tune the checkpoint with a time-sampling distribution that covers late times, or with endpoint prediction, then rerun the same diagnostics. If the contraction coefficient recovers while copy selectivity stays near 1, routing becomes the main suspect and Experiment 2 is justified.

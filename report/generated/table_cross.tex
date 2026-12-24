@@ -1,0 +1,20 @@
+\begin{table}[t]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrccccccc}\toprule
+ & & & \multicolumn{3}{c}{One forward pass} & \multicolumn{2}{c}{Integrated from $t_0=0.5$ (\%)} & \multicolumn{2}{c}{Mechanism}\\\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Checkpoint & Meshes & Split size & $c(0.95)$ & $c(0.99)$ & Error, $t=0.5$ & Nearest is copy & Copies in radius & Selectivity $S$ & Self-sens.\\\midrule
+bench & test & 56 & 0.62 & 0.30 & 0.0481 & 22 & 24 & 0.91--0.97 & 0.24--0.58\\
+ & training & 499 & 0.99 & 0.81 & 0.0013 & 74 & 88 & 1.01--1.04 & 0.01--0.04\\
+\addlinespace
+lamp & test & 62 & 0.70 & 0.43 & 0.0566 & 22 & 16 & 0.99--1.05 & 0.16--0.54\\
+ & training & 559 & 0.98 & 0.74 & 0.0021 & 65 & 83 & 0.93--1.06 & 0.02--0.07\\
+\addlinespace
+chair & test & 310 & 0.67 & 0.37 & 0.0534 & 30 & 24 & 0.93--0.98 & 0.12--0.40\\
+ & training & 2,809 & 0.98 & 0.66 & 0.0028 & 70 & 84 & 0.98--1.05 & 0.01--0.03\\
+\addlinespace
+table & test & 514 & 0.73 & 0.40 & 0.0451 & 27 & 25 & 0.96--1.00 & 0.10--0.28\\
+ & training & 4,627 & 0.97 & 0.67 & 0.0037 & 65 & 81 & 0.93--1.11 & 0.04--0.10\\
+\bottomrule
+\end{tabular}}
+\caption{The same diagnostics on each released checkpoint, 56 test and 56 training meshes each. Split size: meshes of the split with 20 to 800 faces. Error: median distance of the one-step estimate to the reference, in box units. Integrated: statistics pooled over the corners and copy pairs of the 56 meshes; copies in radius: share of copy pairs closer than the merge radius. Selectivity: range over $t\in\{0.5,0.8,0.9,0.95,0.98\}$ (autograd, 8 meshes; 5 for lamp training). Self-sensitivity: range over $t\in\{0.5,0.8,0.95\}$.}\label{tab:cross}
+\end{table}

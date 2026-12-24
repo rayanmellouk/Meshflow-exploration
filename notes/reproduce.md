@@ -1,6 +1,6 @@
 # How to rerun things
 
-There are two parts. Tables, figures and analytic numbers rebuild on a CPU in a few seconds from the raw results in `results/raw/`. The GPU diagnostics need a MeshFlow checkout, the released bench checkpoint and the bench data. The model is never trained; Experiment J trains small heads on top of it.
+There are two parts. Tables, figures and analytic numbers rebuild on a CPU in a few seconds from the raw results in `results/raw/`. The GPU diagnostics need a MeshFlow checkout, the released bench checkpoint and the bench data (and the chair, table and lamp ones for experiments L and M). The released models are never trained; experiments J and M train small modules on top of a frozen one.
 
 ## Tables, figures, checks (CPU)
 
@@ -17,9 +17,12 @@ python -m analysis.fourier         # Fourier phase-coherence table
 python -m analysis.time_sampling   # logit-normal training times vs sampler evaluation times
 
 python -m pytest -q                # checks on formulas and archived numbers
+
+python -m analysis.report_numbers  # results/raw/*.json  ->  report/generated/*.tex
+(cd report && latexmk -pdf report.tex)
 ```
 
-`make all` runs tables, figures and tests. The CSV tables regenerate byte for byte. The figures are byte-identical only with the same Matplotlib/FreeType build (I used Matplotlib 3.10.7, NumPy 2.3.5, Python 3.14); otherwise they look the same but `git status` shows them as modified.
+`make all` runs tables, figures and tests; `make report` rebuilds the numbers of the report and compiles it (needs a LaTeX installation with `latexmk`). The CSV tables regenerate byte for byte. The figures are byte-identical only with the same Matplotlib/FreeType build (I used Matplotlib 3.10.7, NumPy 2.3.5, Python 3.14); otherwise they look the same but `git status` shows them as modified.
 
 `results/tables/exp_*.csv` come from the measured JSON files (loaded by `analysis/results.py`), and `results/tables/analytic_*.csv` from closed-form formulas in `analysis/contraction.py`, `analysis/fourier.py` and `analysis/time_sampling.py`. Three figures are formula-only: `fourier_phase_coherence.png`, `ideal_euler_residual.png` and `training_time_tail.png`. The files in `results/raw/` are the unmodified script outputs.
 
@@ -124,7 +127,7 @@ Not recorded: checkpoint checksum and training step, mesh identifiers (taken fro
 
 Both B2 steps and the E step are larger than the proximity threshold, so those probes are finite perturbations and not derivatives. Against a 2.0-wide box, which is what the released dataset code implies, the radius would be 0.0075 instead of 0.0079. I kept 0.0079 because the archived runs used it (details in [paper_vs_code.md](paper_vs_code.md)).
 
-## Experiments F, G, H, I, J, K
+## Experiments F, G, H, I, J, K, L, M
 
 These were run later, in an unmodified upstream checkout at `cd7b47d` with the corresponding script copied to `tools/`. Environment: Python 3.12, PyTorch 2.12.1+cu130, NVIDIA GeForce RTX 4080 Laptop GPU, no FlashAttention (SDPA fallback). Checkpoint and data as above.
 
@@ -139,12 +142,19 @@ F uses [`diagnostics/exp2_fourier_ablation.py`](../diagnostics/exp2_fourier_abla
 | J, head | `python tools/exp6_connectivity_head.py --pause 20` | heads trained on 449 training meshes (2000 steps, 3 seeds) and on 4 folds of the test meshes (800 steps); scored on 56 test meshes × 3 noise draws; generation with 5 seeds, BF16 | `results/raw/exp6_connectivity_head.json`, `log_exp6.txt` | 1259 s training + 3728 s for the rest |
 | J, nearest training mesh | `python tools/exp6_nearest_training_mesh.py` | 2048 points per shape, CPU; uses the soups of I | `results/raw/exp6_nearest_training_mesh.json`, `log_exp6_nearest_training_mesh.txt` | not timed (the machine slept during the run) |
 | K (A, B, B2, C, E on training meshes) | `python tools/exp7_training_meshes.py --parts A,B,B2,E,C --out output/exp7` | the exp1 protocol on 56 training meshes | `results/raw/exp7_training_meshes.json`, `log_exp7.txt` | 1715 s |
+| L (A, B, B2, C, E on other checkpoints) | `python tools/exp8_other_categories.py --split {test,train} --parts A,B,B2,E,C --ckpt output/120m-ot-v-<category>/checkpoints/last.pt --data downloaded_data/shapenet-<id> --out output/exp8/<category>_<split>` | the exp1 protocol on 56 test and 56 training meshes of chair (`03001627`), table (`04379243`) and lamp (`03636649`) | `results/raw/exp8_<category>_<split>.json`, `log_exp8_<category>_<split>.txt` | chair 1605 s and 1812 s, table 2754 s and 2600 s, lamp 2945 s and 2464 s (test, training; one CPU thread is the bottleneck) |
+| M, three seeds | `python tools/exp9_coupling_adapter.py --out output/exp9/table` | table checkpoint; adapters fitted on 386 test-split meshes × 8 noise draws, 12,000 steps, scored on 128 others, FP32 | `results/raw/exp9_adapter_seeds.json`, `log_exp9_adapter_seeds.txt` | 3357 s |
+| M, controls | `python tools/exp9_coupling_adapter.py --out output/exp9/table_controls --controls --load output/exp9/table/adapters.pt` | four control arms, one seed; everything scored again with the rescale baseline, the sampling check and the distance-matched selectivity | `results/raw/exp9_adapter_controls.json`, `log_exp9_adapter_controls.txt` | 3691 s |
 
 `--pause` only inserts idle time between settings. The unshifted and label-only rows of G repeat Experiment D on this hardware (median 0.00083 and 0.01207 at guidance 1, against 0.00078 and 0.0123 in the archived runs). The intact-model rows of H reproduce Experiment A at $t = 0.5, 0.8, 0.95$ with a single seed.
 
 I ran the evaluation of I twice on the same generated shapes. The first run is kept as `results/raw/exp5_benchmark_first_eval.json` (without per-shape values) and the second is the one used everywhere. Proximity and welding statistics are identical in both. The distribution metrics differ because upstream's surface sampler draws its points from an unseeded generator: 1.4 points of 1-NNA on average per run, at most 6.3 (table `exp_I_evaluation_resampling.csv`). A rerun on the same soups reproduces the welding and proximity columns exactly and the distribution metrics up to that noise. The soups themselves depend on GPU arithmetic in BF16.
 
 J was run in two goes. The first run trained the heads and scored them with thresholds chosen on training-split meshes only; its output is kept as `results/raw/exp6_connectivity_head_first_run.json` and `log_exp6_first_run.txt` (the training log is there). The second run reloaded those heads with `--reuse`, added the cross-fitted and cross-validated protocols and the train/test comparison, and is the one used everywhere. The generated-sample statistics with training-split thresholds are read from the first run. The trained head weights are not archived.
+
+L and M need the other released checkpoints, which are at the same address as the bench one with `chair`, `table` or `lamp` in place of `bench` (about 2 GB each); their data folders come out of the same `shapenet-cls.tar.gz`. The archived outputs of L leave out the per-record list of part E, which is most of the file. The table training-split run of L was executed twice: the first time it ran out of GPU memory because I had started the adapter training next to it, and nothing of that attempt is kept.
+
+M was run in two goes, the three seeds first and the control arms afterwards with the seed-0 adapters reloaded through `--load`. The first run was made with the script as it was before the rescale baseline, the sampling check and the distance-matched selectivity control were added, so its file only has the one-step, integration and face-mate selectivity results; the numbers used in the notes come from the second file, and the first is used for the spread over seeds. Before that, a first version of the adapter whose free output term was not scaled by 1 − t trained more slowly (loss still above 1 at step 1,000) and I stopped it at step 1,500; its log is `log_exp9_adapter_first_try.txt`. The adapter weights (10 MB per run) are not archived.
 
 ## What I did not rerun
 

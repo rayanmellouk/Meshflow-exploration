@@ -24,13 +24,13 @@ In short: on training meshes the network is close to the ideal velocity field, c
 
 $c$ is the projection of the predicted relative velocity of two copies on the ideal one (1 is ideal); "gap closed" is the share of the median copy gap removed by the one-step estimate; errors are medians in box units. Table: [`exp_K_onestep.csv`](../results/tables/exp_K_onestep.csv).
 
-On training meshes the network recovers the mesh almost from the start. With 90% noise ($t = 0.1$) the one-step estimate is already 0.007 from the reference, where keeping the input would leave 0.35, and by $t = 0.5$ it is at 0.0013, 37 times closer than on test meshes. The OT coupling helps here: the noise is assigned to faces so that the pairing itself carries information about the shape, and a network that has stored the 499 shapes can read it.
+On training meshes the network recovers the mesh almost from the start. With 90% noise ($t = 0.1$) the one-step estimate is already 0.007 from the reference, where keeping the input would leave 0.35, and by $t = 0.5$ it is at 0.0013, 36 times closer than on test meshes. The OT coupling helps here: the noise is assigned to faces so that the pairing itself carries information about the shape, and a network that has stored the 499 shapes can read it.
 
-The contraction coefficient stays between 0.99 and 1.00 from $t = 0.3$ to $t = 0.95$. It still falls at the very end, to 0.95 at $t = 0.98$ and 0.81 at $t = 0.99$. So the late-time decay of Experiment A is real but much smaller than it looked: on test meshes most of the drop (0.91 to 0.30) came from the network not knowing where the vertices should go. The remaining drop on training meshes is in the region where the logit-normal training distribution puts little mass, which is what I had guessed for the whole effect.
+The contraction coefficient stays between 0.98 and 1.00 from $t = 0.3$ to $t = 0.95$. It still falls at the very end, to 0.95 at $t = 0.98$ and 0.81 at $t = 0.99$. So the late-time decay of Experiment A is real but much smaller than it looked: on test meshes most of the drop (0.91 to 0.30) came from the network not knowing where the vertices should go. The remaining drop on training meshes is in the region where the logit-normal training distribution puts little mass, which is what I had guessed for the whole effect.
 
 The relative velocity error tells the same story from the other side: 0.02 to 0.06 on training meshes between $t = 0.3$ and $t = 0.95$, against 0.31 to 1.0 on test meshes.
 
-The error coherence between copies (how similar the endpoint errors of two copies are, 1 meaning identical) is 0.97 at $t = 0.5$ on training meshes against 0.23 on test meshes. When the network knows the shape, the two copies make the same error. It dips to 0.54 at $t = 0.95$ and comes back to 0.81 at $t = 0.99$ ([`exp_K_error_coherence.csv`](../results/tables/exp_K_error_coherence.csv)).
+The error coherence $\kappa$ of Experiment A (0 when the endpoint errors of two copies are identical, 1 when they are uncorrelated) is 0.23 at $t = 0.5$ on test meshes and 0.97 on training meshes. On test meshes the copies of a vertex are wrong together: the network misplaces the vertex as a whole, which is why averaging copies would not repair the geometry. On training meshes the error is tiny (0.0013) and what is left of it is independent from one copy to the next. There $\kappa$ is 0.54 at $t = 0.95$ and 0.81 at $t = 0.99$ ([`exp_K_error_coherence.csv`](../results/tables/exp_K_error_coherence.csv)).
 
 ## Integration (C)
 
@@ -61,7 +61,7 @@ It is not perfect: from $t_0 = 0.5$ a quarter of the corners still have a non-co
 
 Selectivity is the response of a corner to a perturbation of its true copy, divided by its response to the two other corners of the copy's face (geometric mean over 192 targets on 8 meshes; 1 means no preference). Tables: [`exp_K_jacobian_autograd.csv`](../results/tables/exp_K_jacobian_autograd.csv), [`exp_K_jacobian_fd.csv`](../results/tables/exp_K_jacobian_fd.csv).
 
-This is the result that survives. On training meshes, where the copies do meet, a corner still reacts to its copy about as much as to the neighbouring corners: 1.01 to 1.04 with autograd, 0.98 to 1.12 with finite perturbations, and at most 4% of targets show a selectivity above 2. The finite-difference values are slightly above 1 at late times, which I would not read much into with 8 meshes.
+This is the result that survives. On training meshes, where the copies do meet, a corner still reacts to its copy about as much as to the neighbouring corners: 1.01 to 1.04 with autograd, 0.96 to 1.12 with finite perturbations, and at most 4% of targets show a selectivity above 2 with autograd (5% with finite perturbations). The finite-difference values are slightly above 1 at late times, which I would not read much into with 8 meshes.
 
 The group perturbations of Experiment E agree. Moving a corner's copy changes the corner's velocity by +0.13 per unit of displacement at $t = 0.95$ (its response to its own displacement is −19), and moving a nearby distinct vertex by +0.12. Moving a whole adjacent face gives +0.49, a nearby non-adjacent face +0.44.
 

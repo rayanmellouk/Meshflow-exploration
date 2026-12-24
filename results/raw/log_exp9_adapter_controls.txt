@@ -1,0 +1,137 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+514 unseen meshes: 386 to fit the adapters, 128 to score them
+noise draws aligned in 33s
+parameters: {'coupled_weld': 427123, 'local_weld': 427123, 'coupled_nofeat': 427123, 'local_nofeat': 427123}
+[train] step 500 (73s) remaining squared error: coupled_weld=1.865 local_weld=1.946 coupled_nofeat=1.016 local_nofeat=1.019
+[train] step 1000 (147s) remaining squared error: coupled_weld=1.375 local_weld=1.560 coupled_nofeat=1.009 local_nofeat=1.001
+[train] step 1500 (219s) remaining squared error: coupled_weld=1.075 local_weld=1.349 coupled_nofeat=0.955 local_nofeat=0.962
+[train] step 2000 (290s) remaining squared error: coupled_weld=1.075 local_weld=1.380 coupled_nofeat=0.985 local_nofeat=0.997
+[train] step 2500 (363s) remaining squared error: coupled_weld=0.943 local_weld=1.240 coupled_nofeat=0.908 local_nofeat=0.937
+[train] step 3000 (435s) remaining squared error: coupled_weld=0.929 local_weld=1.218 coupled_nofeat=0.912 local_nofeat=0.956
+[train] step 3500 (503s) remaining squared error: coupled_weld=0.857 local_weld=1.152 coupled_nofeat=0.866 local_nofeat=0.921
+[train] step 4000 (575s) remaining squared error: coupled_weld=0.834 local_weld=1.080 coupled_nofeat=0.829 local_nofeat=0.897
+[train] step 4500 (647s) remaining squared error: coupled_weld=0.836 local_weld=1.096 coupled_nofeat=0.853 local_nofeat=0.914
+[train] step 5000 (718s) remaining squared error: coupled_weld=0.808 local_weld=1.064 coupled_nofeat=0.822 local_nofeat=0.889
+[train] step 5500 (791s) remaining squared error: coupled_weld=0.778 local_weld=1.044 coupled_nofeat=0.798 local_nofeat=0.877
+[train] step 6000 (861s) remaining squared error: coupled_weld=0.771 local_weld=1.035 coupled_nofeat=0.787 local_nofeat=0.864
+[train] step 6500 (933s) remaining squared error: coupled_weld=0.759 local_weld=1.028 coupled_nofeat=0.757 local_nofeat=0.848
+[train] step 7000 (1006s) remaining squared error: coupled_weld=0.721 local_weld=0.981 coupled_nofeat=0.717 local_nofeat=0.804
+[train] step 7500 (1076s) remaining squared error: coupled_weld=0.687 local_weld=0.987 coupled_nofeat=0.696 local_nofeat=0.790
+[train] step 8000 (1149s) remaining squared error: coupled_weld=0.711 local_weld=0.965 coupled_nofeat=0.709 local_nofeat=0.802
+[train] step 8500 (1221s) remaining squared error: coupled_weld=0.681 local_weld=0.960 coupled_nofeat=0.667 local_nofeat=0.763
+[train] step 9000 (1292s) remaining squared error: coupled_weld=0.690 local_weld=0.958 coupled_nofeat=0.686 local_nofeat=0.791
+[train] step 9500 (1365s) remaining squared error: coupled_weld=0.658 local_weld=0.915 coupled_nofeat=0.640 local_nofeat=0.742
+[train] step 10000 (1438s) remaining squared error: coupled_weld=0.655 local_weld=0.927 coupled_nofeat=0.640 local_nofeat=0.753
+[train] step 10500 (1510s) remaining squared error: coupled_weld=0.656 local_weld=0.928 coupled_nofeat=0.632 local_nofeat=0.753
+[train] step 11000 (1582s) remaining squared error: coupled_weld=0.654 local_weld=0.937 coupled_nofeat=0.643 local_nofeat=0.763
+[train] step 11500 (1652s) remaining squared error: coupled_weld=0.657 local_weld=0.929 coupled_nofeat=0.630 local_nofeat=0.745
+[train] step 12000 (1725s) remaining squared error: coupled_weld=0.645 local_weld=0.919 coupled_nofeat=0.639 local_nofeat=0.745
+[eval] 20/128 meshes
+[eval] 40/128 meshes
+[eval] 60/128 meshes
+[eval] 80/128 meshes
+[eval] 100/128 meshes
+[eval] 120/128 meshes
+[generate] 20/128 shapes
+[generate] 40/128 shapes
+[generate] 60/128 shapes
+[generate] 80/128 shapes
+[generate] 100/128 shapes
+[generate] 120/128 shapes
+[alignment] unseen e1       t=0.50 err=0.0523
+[alignment] unseen e1       t=0.90 err=0.0205
+[alignment] unseen e1       t=0.95 err=0.0125
+[alignment] unseen upstream t=0.50 err=0.0516
+[alignment] unseen upstream t=0.90 err=0.0205
+[alignment] unseen upstream t=0.95 err=0.0125
+[alignment] training e1       t=0.50 err=0.0031
+[alignment] training e1       t=0.90 err=0.0013
+[alignment] training e1       t=0.95 err=0.0011
+[alignment] training upstream t=0.50 err=0.0023
+[alignment] training upstream t=0.90 err=0.0011
+[alignment] training upstream t=0.95 err=0.0010
+[one step] t=0.50 base           c=0.948 err=0.0485 mse=0.003981 gap=0.0217 nn_is_copy=0.384
+[one step] t=0.50 coupled_nofeat c=0.890 err=0.0428 mse=0.002925 gap=0.0287 nn_is_copy=0.350
+[one step] t=0.50 coupled_s0     c=0.924 err=0.0288 mse=0.001534 gap=0.0222 nn_is_copy=0.381
+[one step] t=0.50 coupled_weld   c=0.962 err=0.0328 mse=0.001796 gap=0.0112 nn_is_copy=0.368
+[one step] t=0.50 local_nofeat   c=0.871 err=0.0456 mse=0.003292 gap=0.0342 nn_is_copy=0.348
+[one step] t=0.50 local_s0       c=0.911 err=0.0304 mse=0.001656 gap=0.0285 nn_is_copy=0.353
+[one step] t=0.50 local_weld     c=0.954 err=0.0344 mse=0.001980 gap=0.0175 nn_is_copy=0.329
+[one step] t=0.50 oracle         c=1.000 err=0.0459 mse=0.003135 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.50 rescale        c=-0.290 err=0.1690 mse=0.036117 gap=0.1881 nn_is_copy=0.160
+[one step] t=0.80 base           c=0.920 err=0.0294 mse=0.001486 gap=0.0117 nn_is_copy=0.558
+[one step] t=0.80 coupled_nofeat c=0.869 err=0.0198 mse=0.000616 gap=0.0134 nn_is_copy=0.525
+[one step] t=0.80 coupled_s0     c=0.890 err=0.0128 mse=0.000287 gap=0.0100 nn_is_copy=0.575
+[one step] t=0.80 coupled_weld   c=0.947 err=0.0145 mse=0.000332 gap=0.0053 nn_is_copy=0.570
+[one step] t=0.80 local_nofeat   c=0.803 err=0.0231 mse=0.000813 gap=0.0205 nn_is_copy=0.522
+[one step] t=0.80 local_s0       c=0.856 err=0.0147 mse=0.000367 gap=0.0154 nn_is_copy=0.556
+[one step] t=0.80 local_weld     c=0.921 err=0.0169 mse=0.000484 gap=0.0104 nn_is_copy=0.550
+[one step] t=0.80 oracle         c=1.000 err=0.0279 mse=0.001241 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.80 rescale        c=-0.137 err=0.0548 mse=0.003871 gap=0.0663 nn_is_copy=0.333
+[one step] t=0.90 base           c=0.850 err=0.0193 mse=0.000649 gap=0.0084 nn_is_copy=0.666
+[one step] t=0.90 coupled_nofeat c=0.832 err=0.0120 mse=0.000231 gap=0.0078 nn_is_copy=0.648
+[one step] t=0.90 coupled_s0     c=0.849 err=0.0077 mse=0.000099 gap=0.0060 nn_is_copy=0.685
+[one step] t=0.90 coupled_weld   c=0.924 err=0.0081 mse=0.000107 gap=0.0034 nn_is_copy=0.682
+[one step] t=0.90 local_nofeat   c=0.736 err=0.0138 mse=0.000297 gap=0.0130 nn_is_copy=0.651
+[one step] t=0.90 local_s0       c=0.775 err=0.0091 mse=0.000137 gap=0.0103 nn_is_copy=0.676
+[one step] t=0.90 local_weld     c=0.864 err=0.0102 mse=0.000177 gap=0.0076 nn_is_copy=0.681
+[one step] t=0.90 oracle         c=1.000 err=0.0182 mse=0.000538 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.90 rescale        c=-0.068 err=0.0256 mse=0.000844 gap=0.0311 nn_is_copy=0.495
+[one step] t=0.95 base           c=0.733 err=0.0118 mse=0.000244 gap=0.0062 nn_is_copy=0.757
+[one step] t=0.95 coupled_nofeat c=0.802 err=0.0078 mse=0.000097 gap=0.0043 nn_is_copy=0.742
+[one step] t=0.95 coupled_s0     c=0.805 err=0.0046 mse=0.000035 gap=0.0036 nn_is_copy=0.769
+[one step] t=0.95 coupled_weld   c=0.898 err=0.0048 mse=0.000037 gap=0.0021 nn_is_copy=0.773
+[one step] t=0.95 local_nofeat   c=0.667 err=0.0086 mse=0.000119 gap=0.0077 nn_is_copy=0.762
+[one step] t=0.95 local_s0       c=0.669 err=0.0057 mse=0.000050 gap=0.0068 nn_is_copy=0.773
+[one step] t=0.95 local_weld     c=0.766 err=0.0062 mse=0.000063 gap=0.0054 nn_is_copy=0.780
+[one step] t=0.95 oracle         c=1.000 err=0.0109 mse=0.000197 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.95 rescale        c=-0.034 err=0.0123 mse=0.000197 gap=0.0151 nn_is_copy=0.646
+[one step] t=0.98 base           c=0.533 err=0.0057 mse=0.000055 gap=0.0038 nn_is_copy=0.852
+[one step] t=0.98 coupled_nofeat c=0.804 err=0.0043 mse=0.000029 gap=0.0018 nn_is_copy=0.851
+[one step] t=0.98 coupled_s0     c=0.769 err=0.0023 mse=0.000009 gap=0.0017 nn_is_copy=0.862
+[one step] t=0.98 coupled_weld   c=0.874 err=0.0024 mse=0.000009 gap=0.0011 nn_is_copy=0.867
+[one step] t=0.98 local_nofeat   c=0.581 err=0.0047 mse=0.000035 gap=0.0039 nn_is_copy=0.866
+[one step] t=0.98 local_s0       c=0.527 err=0.0029 mse=0.000013 gap=0.0037 nn_is_copy=0.872
+[one step] t=0.98 local_weld     c=0.595 err=0.0032 mse=0.000015 gap=0.0033 nn_is_copy=0.875
+[one step] t=0.98 oracle         c=1.000 err=0.0051 mse=0.000042 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.98 rescale        c=-0.013 err=0.0048 mse=0.000030 gap=0.0059 nn_is_copy=0.800
+[reference] manifold@0.002=0.912
+[integrate] t0=0.50 base           err=0.0542 gap=0.0215 gap<merge=0.307 nn_is_copy=0.373 manifold@0.002=0.115 @merge=0.441
+[integrate] t0=0.50 coupled_nofeat err=0.0419 gap=0.0216 gap<merge=0.295 nn_is_copy=0.348 manifold@0.002=0.053 @merge=0.242
+[integrate] t0=0.50 coupled_s0     err=0.0286 gap=0.0194 gap<merge=0.318 nn_is_copy=0.379 manifold@0.002=0.063 @merge=0.261
+[integrate] t0=0.50 coupled_weld   err=0.0317 gap=0.0060 gap<merge=0.607 nn_is_copy=0.372 manifold@0.002=0.242 @merge=0.443
+[integrate] t0=0.50 local_nofeat   err=0.0464 gap=0.0332 gap<merge=0.049 nn_is_copy=0.351 manifold@0.002=0.000 @merge=0.035
+[integrate] t0=0.50 local_s0       err=0.0301 gap=0.0294 gap<merge=0.089 nn_is_copy=0.360 manifold@0.002=0.002 @merge=0.065
+[integrate] t0=0.50 local_weld     err=0.0335 gap=0.0154 gap<merge=0.304 nn_is_copy=0.375 manifold@0.002=0.031 @merge=0.237
+[integrate] t0=0.50 oracle         err=0.0511 gap=0.0000 gap<merge=1.000 nn_is_copy=1.000 manifold@0.002=0.912 @merge=0.874
+[integrate] t0=0.80 base           err=0.0302 gap=0.0116 gap<merge=0.411 nn_is_copy=0.553 manifold@0.002=0.086 @merge=0.431
+[integrate] t0=0.80 coupled_nofeat err=0.0201 gap=0.0084 gap<merge=0.506 nn_is_copy=0.526 manifold@0.002=0.079 @merge=0.341
+[integrate] t0=0.80 coupled_s0     err=0.0129 gap=0.0075 gap<merge=0.539 nn_is_copy=0.561 manifold@0.002=0.090 @merge=0.382
+[integrate] t0=0.80 coupled_weld   err=0.0140 gap=0.0029 gap<merge=0.767 nn_is_copy=0.553 manifold@0.002=0.291 @merge=0.552
+[integrate] t0=0.80 local_nofeat   err=0.0226 gap=0.0180 gap<merge=0.147 nn_is_copy=0.535 manifold@0.002=0.001 @merge=0.096
+[integrate] t0=0.80 local_s0       err=0.0149 gap=0.0161 gap<merge=0.196 nn_is_copy=0.551 manifold@0.002=0.005 @merge=0.119
+[integrate] t0=0.80 local_weld     err=0.0164 gap=0.0102 gap<merge=0.416 nn_is_copy=0.562 manifold@0.002=0.034 @merge=0.297
+[integrate] t0=0.80 oracle         err=0.0286 gap=0.0000 gap<merge=1.000 nn_is_copy=1.000 manifold@0.002=0.912 @merge=0.890
+[generate] base           nn_med=0.0027 nn<merge=0.932 manifold@0.002=0.060 @merge=0.430 degenerate@merge=0.329
+[generate] coupled_nofeat nn_med=0.0036 nn<merge=0.801 manifold@0.002=0.021 @merge=0.147 degenerate@merge=0.356
+[generate] coupled_s0     nn_med=0.0027 nn<merge=0.848 manifold@0.002=0.024 @merge=0.165 degenerate@merge=0.300
+[generate] coupled_weld   nn_med=0.0007 nn<merge=0.969 manifold@0.002=0.168 @merge=0.321 degenerate@merge=0.626
+[generate] local_nofeat   nn_med=0.0104 nn<merge=0.346 manifold@0.002=0.000 @merge=0.011 degenerate@merge=0.102
+[generate] local_s0       nn_med=0.0106 nn<merge=0.381 manifold@0.002=0.000 @merge=0.019 degenerate@merge=0.179
+[generate] local_weld     nn_med=0.0044 nn<merge=0.794 manifold@0.002=0.009 @merge=0.157 degenerate@merge=0.444
+[selectivity] t=0.90 delta=0.02 base           vs face-mates 1.00  vs distance-matched 1.11  (128 targets)
+[selectivity] t=0.90 delta=0.1 base           vs face-mates 1.03  vs distance-matched 1.20  (128 targets)
+[selectivity] t=0.90 delta=0.02 coupled_s0     vs face-mates 2.62  vs distance-matched 1.49  (128 targets)
+[selectivity] t=0.90 delta=0.1 coupled_s0     vs face-mates 2.48  vs distance-matched 1.61  (128 targets)
+[selectivity] t=0.90 delta=0.02 local_s0       vs face-mates 1.07  vs distance-matched 1.14  (128 targets)
+[selectivity] t=0.90 delta=0.1 local_s0       vs face-mates 1.08  vs distance-matched 1.18  (128 targets)
+[selectivity] t=0.90 delta=0.02 coupled_weld   vs face-mates 2.85  vs distance-matched 1.38  (128 targets)
+[selectivity] t=0.90 delta=0.1 coupled_weld   vs face-mates 2.72  vs distance-matched 1.45  (128 targets)
+[selectivity] t=0.90 delta=0.02 local_weld     vs face-mates 1.11  vs distance-matched 1.16  (128 targets)
+[selectivity] t=0.90 delta=0.1 local_weld     vs face-mates 1.12  vs distance-matched 1.19  (128 targets)
+[selectivity] t=0.90 delta=0.02 coupled_nofeat vs face-mates 2.49  vs distance-matched 1.31  (128 targets)
+[selectivity] t=0.90 delta=0.1 coupled_nofeat vs face-mates 2.32  vs distance-matched 1.30  (128 targets)
+[selectivity] t=0.90 delta=0.02 local_nofeat   vs face-mates 1.01  vs distance-matched 1.17  (128 targets)
+[selectivity] t=0.90 delta=0.1 local_nofeat   vs face-mates 1.03  vs distance-matched 1.25  (128 targets)
+done in 3691s

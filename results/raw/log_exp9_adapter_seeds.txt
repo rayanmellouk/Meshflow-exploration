@@ -1,0 +1,96 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+514 unseen meshes: 386 to fit the adapters, 128 to score them
+noise draws aligned in 31s
+parameters: {'coupled_s0': 427123, 'local_s0': 427123, 'coupled_s1': 427123, 'local_s1': 427123, 'coupled_s2': 427123, 'local_s2': 427123}
+[train] step 500 (175s) remaining squared error: coupled_s0=0.914 local_s0=0.930 coupled_s1=0.929 local_s1=0.953 coupled_s2=0.915 local_s2=0.934
+[train] step 1000 (348s) remaining squared error: coupled_s0=0.656 local_s0=0.680 coupled_s1=0.671 local_s1=0.682 coupled_s2=0.661 local_s2=0.682
+[train] step 1500 (509s) remaining squared error: coupled_s0=0.520 local_s0=0.562 coupled_s1=0.527 local_s1=0.563 coupled_s2=0.516 local_s2=0.560
+[train] step 2000 (681s) remaining squared error: coupled_s0=0.525 local_s0=0.585 coupled_s1=0.538 local_s1=0.584 coupled_s2=0.531 local_s2=0.581
+[train] step 2500 (810s) remaining squared error: coupled_s0=0.459 local_s0=0.519 coupled_s1=0.460 local_s1=0.518 coupled_s2=0.455 local_s2=0.518
+[train] step 3000 (909s) remaining squared error: coupled_s0=0.460 local_s0=0.516 coupled_s1=0.462 local_s1=0.513 coupled_s2=0.460 local_s2=0.511
+[train] step 3500 (992s) remaining squared error: coupled_s0=0.432 local_s0=0.488 coupled_s1=0.433 local_s1=0.488 coupled_s2=0.433 local_s2=0.487
+[train] step 4000 (1086s) remaining squared error: coupled_s0=0.410 local_s0=0.462 coupled_s1=0.410 local_s1=0.458 coupled_s2=0.408 local_s2=0.458
+[train] step 4500 (1177s) remaining squared error: coupled_s0=0.420 local_s0=0.472 coupled_s1=0.419 local_s1=0.467 coupled_s2=0.419 local_s2=0.469
+[train] step 5000 (1268s) remaining squared error: coupled_s0=0.407 local_s0=0.460 coupled_s1=0.410 local_s1=0.455 coupled_s2=0.408 local_s2=0.456
+[train] step 5500 (1362s) remaining squared error: coupled_s0=0.383 local_s0=0.432 coupled_s1=0.383 local_s1=0.428 coupled_s2=0.383 local_s2=0.429
+[train] step 6000 (1452s) remaining squared error: coupled_s0=0.393 local_s0=0.440 coupled_s1=0.394 local_s1=0.435 coupled_s2=0.393 local_s2=0.437
+[train] step 6500 (1542s) remaining squared error: coupled_s0=0.380 local_s0=0.425 coupled_s1=0.382 local_s1=0.420 coupled_s2=0.381 local_s2=0.420
+[train] step 7000 (1632s) remaining squared error: coupled_s0=0.361 local_s0=0.407 coupled_s1=0.362 local_s1=0.402 coupled_s2=0.363 local_s2=0.402
+[train] step 7500 (1719s) remaining squared error: coupled_s0=0.338 local_s0=0.383 coupled_s1=0.338 local_s1=0.381 coupled_s2=0.338 local_s2=0.380
+[train] step 8000 (1807s) remaining squared error: coupled_s0=0.357 local_s0=0.400 coupled_s1=0.358 local_s1=0.397 coupled_s2=0.358 local_s2=0.396
+[train] step 8500 (1894s) remaining squared error: coupled_s0=0.338 local_s0=0.381 coupled_s1=0.339 local_s1=0.378 coupled_s2=0.339 local_s2=0.377
+[train] step 9000 (1980s) remaining squared error: coupled_s0=0.345 local_s0=0.387 coupled_s1=0.345 local_s1=0.386 coupled_s2=0.346 local_s2=0.384
+[train] step 9500 (2068s) remaining squared error: coupled_s0=0.321 local_s0=0.363 coupled_s1=0.323 local_s1=0.361 coupled_s2=0.323 local_s2=0.360
+[train] step 10000 (2155s) remaining squared error: coupled_s0=0.321 local_s0=0.364 coupled_s1=0.322 local_s1=0.362 coupled_s2=0.323 local_s2=0.360
+[train] step 10500 (2243s) remaining squared error: coupled_s0=0.324 local_s0=0.367 coupled_s1=0.325 local_s1=0.365 coupled_s2=0.325 local_s2=0.363
+[train] step 11000 (2330s) remaining squared error: coupled_s0=0.324 local_s0=0.370 coupled_s1=0.326 local_s1=0.368 coupled_s2=0.326 local_s2=0.367
+[train] step 11500 (2416s) remaining squared error: coupled_s0=0.327 local_s0=0.369 coupled_s1=0.328 local_s1=0.367 coupled_s2=0.329 local_s2=0.366
+[train] step 12000 (2503s) remaining squared error: coupled_s0=0.316 local_s0=0.355 coupled_s1=0.317 local_s1=0.353 coupled_s2=0.317 local_s2=0.351
+[eval] 20/128 meshes
+[eval] 40/128 meshes
+[eval] 60/128 meshes
+[eval] 80/128 meshes
+[eval] 100/128 meshes
+[eval] 120/128 meshes
+[one step] t=0.50 base         c=0.948 err=0.0485 gap=0.0217 nn_is_copy=0.384
+[one step] t=0.50 coupled_s0   c=0.924 err=0.0288 gap=0.0222 nn_is_copy=0.381
+[one step] t=0.50 coupled_s1   c=0.923 err=0.0287 gap=0.0224 nn_is_copy=0.381
+[one step] t=0.50 coupled_s2   c=0.923 err=0.0288 gap=0.0222 nn_is_copy=0.380
+[one step] t=0.50 local_s0     c=0.911 err=0.0304 gap=0.0285 nn_is_copy=0.353
+[one step] t=0.50 local_s1     c=0.912 err=0.0304 gap=0.0283 nn_is_copy=0.352
+[one step] t=0.50 local_s2     c=0.912 err=0.0303 gap=0.0284 nn_is_copy=0.350
+[one step] t=0.50 oracle       c=1.000 err=0.0459 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.80 base         c=0.920 err=0.0294 gap=0.0117 nn_is_copy=0.558
+[one step] t=0.80 coupled_s0   c=0.890 err=0.0128 gap=0.0100 nn_is_copy=0.575
+[one step] t=0.80 coupled_s1   c=0.889 err=0.0128 gap=0.0101 nn_is_copy=0.575
+[one step] t=0.80 coupled_s2   c=0.888 err=0.0129 gap=0.0101 nn_is_copy=0.575
+[one step] t=0.80 local_s0     c=0.856 err=0.0147 gap=0.0154 nn_is_copy=0.556
+[one step] t=0.80 local_s1     c=0.857 err=0.0146 gap=0.0154 nn_is_copy=0.556
+[one step] t=0.80 local_s2     c=0.859 err=0.0146 gap=0.0153 nn_is_copy=0.557
+[one step] t=0.80 oracle       c=1.000 err=0.0279 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.90 base         c=0.850 err=0.0193 gap=0.0084 nn_is_copy=0.666
+[one step] t=0.90 coupled_s0   c=0.849 err=0.0077 gap=0.0060 nn_is_copy=0.685
+[one step] t=0.90 coupled_s1   c=0.847 err=0.0076 gap=0.0061 nn_is_copy=0.688
+[one step] t=0.90 coupled_s2   c=0.845 err=0.0077 gap=0.0060 nn_is_copy=0.686
+[one step] t=0.90 local_s0     c=0.775 err=0.0091 gap=0.0103 nn_is_copy=0.676
+[one step] t=0.90 local_s1     c=0.780 err=0.0091 gap=0.0102 nn_is_copy=0.678
+[one step] t=0.90 local_s2     c=0.780 err=0.0091 gap=0.0102 nn_is_copy=0.679
+[one step] t=0.90 oracle       c=1.000 err=0.0182 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.95 base         c=0.733 err=0.0118 gap=0.0062 nn_is_copy=0.757
+[one step] t=0.95 coupled_s0   c=0.805 err=0.0046 gap=0.0036 nn_is_copy=0.769
+[one step] t=0.95 coupled_s1   c=0.801 err=0.0046 gap=0.0037 nn_is_copy=0.773
+[one step] t=0.95 coupled_s2   c=0.799 err=0.0047 gap=0.0036 nn_is_copy=0.769
+[one step] t=0.95 local_s0     c=0.669 err=0.0057 gap=0.0068 nn_is_copy=0.773
+[one step] t=0.95 local_s1     c=0.675 err=0.0057 gap=0.0067 nn_is_copy=0.774
+[one step] t=0.95 local_s2     c=0.676 err=0.0057 gap=0.0067 nn_is_copy=0.774
+[one step] t=0.95 oracle       c=1.000 err=0.0109 gap=0.0000 nn_is_copy=1.000
+[one step] t=0.98 base         c=0.533 err=0.0057 gap=0.0038 nn_is_copy=0.852
+[one step] t=0.98 coupled_s0   c=0.769 err=0.0023 gap=0.0017 nn_is_copy=0.862
+[one step] t=0.98 coupled_s1   c=0.759 err=0.0023 gap=0.0018 nn_is_copy=0.863
+[one step] t=0.98 coupled_s2   c=0.752 err=0.0023 gap=0.0018 nn_is_copy=0.861
+[one step] t=0.98 local_s0     c=0.527 err=0.0029 gap=0.0037 nn_is_copy=0.872
+[one step] t=0.98 local_s1     c=0.526 err=0.0030 gap=0.0037 nn_is_copy=0.873
+[one step] t=0.98 local_s2     c=0.533 err=0.0029 gap=0.0037 nn_is_copy=0.873
+[one step] t=0.98 oracle       c=1.000 err=0.0051 gap=0.0000 nn_is_copy=1.000
+[reference] manifold@0.002=0.912
+[integrate] t0=0.50 base         err=0.0542 gap=0.0215 gap<merge=0.307 nn_is_copy=0.373 manifold@0.002=0.115
+[integrate] t0=0.50 coupled_s0   err=0.0286 gap=0.0194 gap<merge=0.318 nn_is_copy=0.379 manifold@0.002=0.063
+[integrate] t0=0.50 coupled_s1   err=0.0285 gap=0.0196 gap<merge=0.312 nn_is_copy=0.382 manifold@0.002=0.060
+[integrate] t0=0.50 coupled_s2   err=0.0288 gap=0.0192 gap<merge=0.322 nn_is_copy=0.380 manifold@0.002=0.063
+[integrate] t0=0.50 local_s0     err=0.0301 gap=0.0294 gap<merge=0.089 nn_is_copy=0.360 manifold@0.002=0.002
+[integrate] t0=0.50 local_s1     err=0.0300 gap=0.0294 gap<merge=0.092 nn_is_copy=0.362 manifold@0.002=0.002
+[integrate] t0=0.50 local_s2     err=0.0300 gap=0.0293 gap<merge=0.091 nn_is_copy=0.361 manifold@0.002=0.002
+[integrate] t0=0.50 oracle       err=0.0511 gap=0.0000 gap<merge=1.000 nn_is_copy=1.000 manifold@0.002=0.912
+[integrate] t0=0.80 base         err=0.0302 gap=0.0116 gap<merge=0.411 nn_is_copy=0.553 manifold@0.002=0.086
+[integrate] t0=0.80 coupled_s0   err=0.0129 gap=0.0075 gap<merge=0.540 nn_is_copy=0.561 manifold@0.002=0.090
+[integrate] t0=0.80 coupled_s1   err=0.0129 gap=0.0077 gap<merge=0.532 nn_is_copy=0.564 manifold@0.002=0.085
+[integrate] t0=0.80 coupled_s2   err=0.0130 gap=0.0074 gap<merge=0.544 nn_is_copy=0.559 manifold@0.002=0.090
+[integrate] t0=0.80 local_s0     err=0.0149 gap=0.0161 gap<merge=0.196 nn_is_copy=0.551 manifold@0.002=0.005
+[integrate] t0=0.80 local_s1     err=0.0148 gap=0.0160 gap<merge=0.199 nn_is_copy=0.551 manifold@0.002=0.005
+[integrate] t0=0.80 local_s2     err=0.0148 gap=0.0160 gap<merge=0.198 nn_is_copy=0.551 manifold@0.002=0.005
+[integrate] t0=0.80 oracle       err=0.0286 gap=0.0000 gap<merge=1.000 nn_is_copy=1.000 manifold@0.002=0.912
+[selectivity] t=0.90 base         S=1.03 over 128 targets
+[selectivity] t=0.90 coupled_s0   S=2.48 over 128 targets
+[selectivity] t=0.90 local_s0     S=1.08 over 128 targets
+done in 3357s

@@ -14,7 +14,7 @@ Conventions:
 - fractions are in [0, 1], not percent; `t` and `t0` are flow times (0 is noise, 1 is data);
 - a slot is one triangle corner; copies are slots that carry the same vertex of the reference mesh in different faces;
 - an empty cell means not applicable;
-- every file ends with `source_file` and `source_key`, which say where in `results/raw` the row comes from.
+- most files end with `source_file`, and with `source_key` where a row maps to one key of the JSON (experiments F to J); they say where in `results/raw` the row comes from.
 
 Column names are meant to be readable on their own. Where they are not, the loader that builds the table in [`analysis/results.py`](../../analysis/results.py) has a docstring, and the metric definitions are in [`diagnostics/README.md`](../../diagnostics/README.md).
 
@@ -25,3 +25,5 @@ A few that are easy to misread:
 - `exp_I_benchmark_weld.csv`: `weld_rule` is either the public export rule (2048-bin quantisation, exact merge) or a transitive merge within `weld_radius`.
 - `exp_I_evaluation_resampling.csv`: difference between two executions of the evaluation on the same shapes (the surface sampler is not seeded).
 - `exp_H_probe_copy_identity.csv`: `depth` is the number of transformer blocks before the readout (empty for scores that are plain distances).
+- `exp_L_*.csv`: one row per (category, meshes, ...) with the columns of the corresponding `exp_A` to `exp_E` and `exp_K` tables; `split_size` is the number of meshes of that split with more than 20 and fewer than 800 faces. Bench rows repeat the archived runs.
+- `exp_M_*.csv`: `method` is `base` (frozen network), `oracle` (true copies averaged), `rescale` (scalar multiple of the input), or an adapter; errors, gaps and welding statistics are means over the held-out meshes of per-mesh statistics; `projection_coefficient_c` is a ratio pooled over meshes, selectivity is a geometric mean over 128 targets on 8 meshes (`*_within_10pct`: over the targets whose distance-matched control is within 10% of the copy's distance), and `exp_M_alignment.csv` uses 56 meshes. `exp_M_paired.csv` gives mean differences over meshes with their standard error; `exp_M_seeds.csv` comes from the first run (three initialisation seeds).

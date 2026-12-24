@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -1163,3 +1164,220 @@ def k_lookup(rows: list[Row], meshes: str, **keys) -> Row:
         if r["meshes"] == meshes and all(r[k] == v for k, v in keys.items()):
             return r
     raise KeyError((meshes, keys))
+
+
+# ----------------------------------------------------------------- experiment L
+# Parts A, B, B2, C and E on the other released checkpoints (56 test and 56 training meshes each).
+L_BENCH_MESHES = {"test": 56, "training": 499}
+L_CATEGORIES = ("bench", "lamp", "chair", "table")
+
+
+def l_file(category: str, meshes: str) -> str:
+    return f"exp8_{category}_{'train' if meshes == 'training' else 'test'}.json"
+
+
+def l_categories() -> list[str]:
+    """Categories with archived runs, bench first (it uses the runs of experiments A to E and K)."""
+    return [c for c in L_CATEGORIES
+            if c == "bench" or all((RAW_DIR / l_file(c, m)).exists() for m in ("test", "training"))]
+
+
+def l_split_size(category: str, meshes: str) -> int:
+    """Meshes of the split that pass the face-count filter (printed at the top of the run's log)."""
+    if category == "bench":
+        return L_BENCH_MESHES[meshes]
+    log = (RAW_DIR / f"log_exp8_{category}_{'train' if meshes == 'training' else 'test'}.txt").read_text()
+    return int(re.search(r"split: (\d+) meshes pass the filter", log).group(1))
+
+
+def _l_all(bench_rows: list[Row], loader) -> list[Row]:
+    rows = []
+    for cat in l_categories():
+        for meshes in ("test", "training"):
+            head = {"category": cat, "meshes": meshes, "split_size": l_split_size(cat, meshes)}
+            if cat == "bench":
+                rows += [{**head, **{k: v for k, v in r.items() if k != "meshes"}} for r in bench_rows
+                         if r["meshes"] == meshes]
+            else:
+                f = l_file(cat, meshes)
+                rows += [{**head, **r, "source_file": f} for r in loader(f)]
+    return rows
+
+
+def load_l_onestep() -> list[Row]:
+    """Experiment L: one-step metrics (A) per category and split."""
+    return _l_all(load_k_onestep(), load_a)
+
+
+def load_l_kappa() -> list[Row]:
+    """Experiment L: error coherence (A) per category and split."""
+    return _l_all(load_k_kappa(), load_a_kappa)
+
+
+def load_l_jacobian() -> list[Row]:
+    """Experiment L: autograd copy selectivity (B) per category and split."""
+    return _l_all(load_k_jacobian(), load_b)
+
+
+def load_l_finite_difference() -> list[Row]:
+    """Experiment L: finite-difference copy selectivity (B2) per category and split."""
+    return _l_all(load_k_finite_difference(), load_b2)
+
+
+def load_l_response() -> list[Row]:
+    """Experiment L: response to group perturbations (E) per category and split."""
+    return _l_all(load_k_response(), load_e)
+
+
+def load_l_integration() -> list[Row]:
+    """Experiment L: integration from known states (C) per category and split."""
+    return _l_all(load_k_integration(), lambda f: [_c_row(r, 0.0, f) for r in load_json(f)["C"]])
+
+
+def l_lookup(rows: list[Row], category: str, meshes: str, **keys) -> Row:
+    for r in rows:
+        if r["category"] == category and r["meshes"] == meshes and all(r[k] == v for k, v in keys.items()):
+            return r
+    raise KeyError((category, meshes, keys))
+
+
+# ----------------------------------------------------------------- experiment M
+# Adapters on the frozen table checkpoint (exp9).  Two runs: three seeds of the coupled and local
+# adapters, then the control arms (welding term, no network features) scored next to seed 0.
+FILE_M_SEEDS = "exp9_adapter_seeds.json"
+FILE_M = "exp9_adapter_controls.json"
+M_METHODS = {
+    "base": "frozen network", "rescale": "scalar rescale of x_t (no network)", "oracle": "true copies averaged",
+    "local_s0": "local adapter", "coupled_s0": "coupled adapter",
+    "local_nofeat": "local, no network features", "coupled_nofeat": "coupled, no network features",
+    "local_weld": "local + welding term", "coupled_weld": "coupled + welding term",
+}
+_M_FIELDS = {
+    "c": "projection_coefficient_c", "err_med": "endpoint_error_median", "err_mse": "endpoint_error_mean_square",
+    "gap_med": "copy_gap_median", "gap_lt_merge": "frac_copy_pairs_below_threshold",
+    "nn_med": "nearest_other_face_distance_median", "nn_lt_merge": "frac_slots_any_neighbour_below_threshold",
+    "nn_is_copy": "frac_slots_nearest_is_true_copy", "manifold_r0.0020": "manifold_edges_r0.002",
+    "manifold_r0.0079": "manifold_edges_r0.0079", "degenerate_r0.0020": "degenerate_faces_r0.002",
+    "degenerate_r0.0079": "degenerate_faces_r0.0079",
+}
+
+
+def _m_rows(file: str, key: str, time: str | None) -> list[Row]:
+    rows = []
+    raw = load_json(file)[key]
+    present = [old for old in _M_FIELDS if any(old in r for r in raw)]
+    for r in raw:
+        row = {"method": r["method"], "n_meshes": r["n"]}
+        if time:
+            row[time] = r[time]
+        row.update({_M_FIELDS[old]: r.get(old) for old in present})
+        rows.append({**row, "source_file": file})
+    return rows
+
+
+def load_m_onestep() -> list[Row]:
+    """Experiment M: one forward pass on the 128 held-out meshes, per (t, method)."""
+    return _m_rows(FILE_M, "onestep_summary", "t")
+
+
+def load_m_integration() -> list[Row]:
+    """Experiment M: Euler integration from a noised reference at t0, per (t0, method)."""
+    return [r for r in _m_rows(FILE_M, "integration_summary", "t0")]
+
+
+def load_m_generation() -> list[Row]:
+    """Experiment M: sampling from pure noise with the adapters switched on from t = 0.4."""
+    return _m_rows(FILE_M, "generation_summary", None)
+
+
+def load_m_seeds() -> list[Row]:
+    """Experiment M, first run: mean and spread over the three initialisation seeds of each adapter."""
+    rows = []
+    d = load_json(FILE_M_SEEDS)
+    for key, time in (("onestep_summary", "t"), ("integration_summary", "t0")):
+        for arm in ("coupled", "local"):
+            for tv in sorted({r[time] for r in d[key] if r["method"].startswith(arm)}):
+                rs = [r for r in d[key] if r[time] == tv and r["method"].startswith(arm + "_s")]
+                for old, new in _M_FIELDS.items():
+                    if old in rs[0]:
+                        v = [r[old] for r in rs]
+                        rows.append({"stage": "one step" if time == "t" else "integration", "time": tv, "arm": arm,
+                                     "metric": new, "mean": sum(v) / len(v), "min": min(v), "max": max(v),
+                                     "n_seeds": len(v)})
+    return rows
+
+
+def _m_per_mesh(key: str, time: str, tv: float, method: str, field: str) -> dict[int, float]:
+    return {r["mesh"]: r[field] for r in load_json(FILE_M)[key]
+            if r[time] == tv and r["method"] == method and field in r}
+
+
+M_PAIRS = (("coupled_s0", "local_s0"), ("coupled_s0", "base"), ("local_s0", "base"), ("oracle", "base"),
+           ("coupled_weld", "base"), ("coupled_weld", "local_weld"), ("coupled_nofeat", "base"),
+           ("local_nofeat", "base"), ("rescale", "base"))
+
+
+def load_m_paired() -> list[Row]:
+    """Experiment M: paired comparisons over the held-out meshes (mean difference, its standard error,
+    and on how many meshes the first method has the lower value)."""
+    rows = []
+    for key, time, tvs in (("onestep", "t", (0.5, 0.8, 0.9, 0.95, 0.98)), ("integration", "t0", (0.5, 0.8))):
+        for tv in tvs:
+            for a, b in M_PAIRS:
+                for field in ("err_med", "err_mse", "gap_med", "gap_lt_merge", "nn_is_copy", "manifold_r0.0079"):
+                    va, vb = _m_per_mesh(key, time, tv, a, field), _m_per_mesh(key, time, tv, b, field)
+                    if not va or not vb:
+                        continue
+                    diff = [va[m] - vb[m] for m in sorted(va)]
+                    n = len(diff)
+                    mean = sum(diff) / n
+                    sd = (sum((x - mean) ** 2 for x in diff) / (n - 1)) ** 0.5
+                    rows.append({"stage": "one step" if time == "t" else "integration", "time": tv,
+                                 "method": a, "against": b, "metric": _M_FIELDS[field], "n_meshes": n,
+                                 "mean_a": sum(va.values()) / n, "mean_b": sum(vb.values()) / n,
+                                 "mean_difference": mean, "standard_error": sd / n ** 0.5,
+                                 "n_lower": sum(x < 0 for x in diff), "n_higher": sum(x > 0 for x in diff)})
+    return rows
+
+
+def load_m_selectivity() -> list[Row]:
+    """Experiment M: finite-difference response to the true copy against the copy's face-mates and
+    against a distance-matched corner of a face that does not contain the vertex (geometric means)."""
+    rows = []
+    sel = load_json(FILE_M)["selectivity"]
+    for method in dict.fromkeys(r["method"] for r in sel):
+        for delta in sorted({r["delta"] for r in sel}):
+            rs = [r for r in sel if r["method"] == method and r["delta"] == delta]
+            g = lambda f, sub=None: math.exp(sum(math.log(r["copy"] / r[f]) for r in sub or rs) / len(sub or rs))
+            close = [r for r in rs if 0.9 <= r["dist_matched"] / r["dist_copy"] <= 1.1]
+            rows.append({"method": method, "t": rs[0]["t"], "delta_tokens": delta, "n_targets": len(rs),
+                         "selectivity_vs_face_mates": g("other"), "selectivity_vs_distance_matched": g("matched"),
+                         "n_targets_matched_within_10pct": len(close),
+                         "selectivity_vs_distance_matched_within_10pct": g("matched", close),
+                         "n_targets_matched_over_10pct_farther": sum(r["dist_matched"] > 1.1 * r["dist_copy"] for r in rs),
+                         "distance_copy_median": sorted(r["dist_copy"] for r in rs)[len(rs) // 2],
+                         "distance_matched_median": sorted(r["dist_matched"] for r in rs)[len(rs) // 2]})
+    return rows
+
+
+def load_m_alignment() -> list[Row]:
+    """Experiment M: frozen network's one-step error with the noise aligned as in exp1 and as upstream."""
+    return [dict(r) for r in load_json(FILE_M)["alignment"]]
+
+
+def load_m_training() -> list[Row]:
+    """Experiment M: remaining squared error on the fitting meshes during training, both runs."""
+    rows = []
+    for file in (FILE_M_SEEDS, FILE_M):
+        for r in load_json(file)["training"]:
+            for k, v in r.items():
+                if k not in ("step", "elapsed_s"):
+                    rows.append({"step": r["step"], "arm": k, "loss": v, "source_file": file})
+    return rows
+
+
+def m_lookup(rows: list[Row], **keys) -> Row:
+    for r in rows:
+        if all(r[k] == v for k, v in keys.items()):
+            return r
+    raise KeyError(keys)

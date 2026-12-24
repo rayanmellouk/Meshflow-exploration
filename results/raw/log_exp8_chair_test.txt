@@ -1,0 +1,70 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+test split: 310 meshes pass the filter, using 56 of them
+56 test meshes; faces: min 68 max 798
+    identity err med 0.3206 | kappa distinct by data dist: {'[0.0,0.005)': 0.488, '[0.005,0.01)': 0.482, '[0.01,0.02)': 0.485, '[0.02,0.05)': 0.494, '[0.05,0.1)': 0.574}
+[A amp=False] t=0.10 c=0.873 gap_med=0.0650 err_med=0.0940 kappa copy/edge/same/rand=0.466/0.612/0.398/0.853
+    identity err med 0.2494 | kappa distinct by data dist: {'[0.0,0.005)': 0.269, '[0.005,0.01)': 0.264, '[0.01,0.02)': 0.306, '[0.02,0.05)': 0.303, '[0.05,0.1)': 0.471}
+[A amp=False] t=0.30 c=0.934 gap_med=0.0318 err_med=0.0636 kappa copy/edge/same/rand=0.342/0.544/0.391/0.866
+    identity err med 0.1781 | kappa distinct by data dist: {'[0.0,0.005)': 0.178, '[0.005,0.01)': 0.176, '[0.01,0.02)': 0.196, '[0.02,0.05)': 0.213, '[0.05,0.1)': 0.413}
+[A amp=False] t=0.50 c=0.948 gap_med=0.0235 err_med=0.0534 kappa copy/edge/same/rand=0.239/0.489/0.379/0.862
+    identity err med 0.1069 | kappa distinct by data dist: {'[0.0,0.005)': 0.16, '[0.005,0.01)': 0.155, '[0.01,0.02)': 0.159, '[0.02,0.05)': 0.182, '[0.05,0.1)': 0.386}
+[A amp=False] t=0.70 c=0.941 gap_med=0.0171 err_med=0.0441 kappa copy/edge/same/rand=0.180/0.456/0.385/0.851
+    identity err med 0.0713 | kappa distinct by data dist: {'[0.0,0.005)': 0.16, '[0.005,0.01)': 0.154, '[0.01,0.02)': 0.153, '[0.02,0.05)': 0.181, '[0.05,0.1)': 0.392}
+[A amp=False] t=0.80 c=0.915 gap_med=0.0140 err_med=0.0375 kappa copy/edge/same/rand=0.165/0.450/0.397/0.850
+    identity err med 0.0356 | kappa distinct by data dist: {'[0.0,0.005)': 0.17, '[0.005,0.01)': 0.168, '[0.01,0.02)': 0.166, '[0.02,0.05)': 0.201, '[0.05,0.1)': 0.42}
+[A amp=False] t=0.90 c=0.819 gap_med=0.0108 err_med=0.0268 kappa copy/edge/same/rand=0.164/0.460/0.425/0.856
+    identity err med 0.0178 | kappa distinct by data dist: {'[0.0,0.005)': 0.193, '[0.005,0.01)': 0.198, '[0.01,0.02)': 0.197, '[0.02,0.05)': 0.232, '[0.05,0.1)': 0.452}
+[A amp=False] t=0.95 c=0.672 gap_med=0.0082 err_med=0.0175 kappa copy/edge/same/rand=0.177/0.477/0.455/0.864
+    identity err med 0.0071 | kappa distinct by data dist: {'[0.0,0.005)': 0.228, '[0.005,0.01)': 0.243, '[0.01,0.02)': 0.244, '[0.02,0.05)': 0.271, '[0.05,0.1)': 0.487}
+[A amp=False] t=0.98 c=0.479 gap_med=0.0047 err_med=0.0086 kappa copy/edge/same/rand=0.199/0.498/0.489/0.872
+    identity err med 0.0036 | kappa distinct by data dist: {'[0.0,0.005)': 0.248, '[0.005,0.01)': 0.268, '[0.01,0.02)': 0.27, '[0.02,0.05)': 0.293, '[0.05,0.1)': 0.503}
+[A amp=False] t=0.99 c=0.368 gap_med=0.0027 err_med=0.0046 kappa copy/edge/same/rand=0.211/0.508/0.505/0.876
+[B] t=0.50 S_geo=0.93 frac>2=0.04 |J| copy=9.154 other=9.592 self=159.054 sib=32.507 far=6.5091 ideal_ref=3.46
+[B] t=0.80 S_geo=0.98 frac>2=0.06 |J| copy=12.396 other=12.910 self=303.489 sib=53.690 far=8.0790 ideal_ref=5.41
+[B] t=0.90 S_geo=0.97 frac>2=0.06 |J| copy=20.318 other=18.960 self=541.810 sib=87.150 far=11.9508 ideal_ref=9.62
+[B] t=0.95 S_geo=0.95 frac>2=0.05 |J| copy=26.726 other=28.129 self=900.675 sib=137.658 far=15.7303 ideal_ref=18.23
+[B] t=0.98 S_geo=0.97 frac>2=0.04 |J| copy=37.195 other=37.253 self=1367.769 sib=223.143 far=21.0310 ideal_ref=44.18
+[B2 d=0.05] t=0.50 S_fd=0.95 (>2: 0.07) fro copy/other/self=0.03/0.03/3.38 | tr/3 copy=0.00 other=-0.00 self=-1.62 | ideal copy=2.00 self=0.00
+[B2 d=0.05] t=0.80 S_fd=1.04 (>2: 0.04) fro copy/other/self=0.06/0.05/8.28 | tr/3 copy=0.02 other=-0.00 self=-4.17 | ideal copy=3.13 self=-1.88
+[B2 d=0.05] t=0.90 S_fd=1.04 (>2: 0.04) fro copy/other/self=0.12/0.11/15.19 | tr/3 copy=0.04 other=0.00 self=-7.53 | ideal copy=5.56 self=-4.44
+[B2 d=0.05] t=0.95 S_fd=1.09 (>2: 0.03) fro copy/other/self=0.22/0.18/25.06 | tr/3 copy=0.07 other=0.03 self=-12.22 | ideal copy=10.53 self=-9.47
+[B2 d=0.05] t=0.98 S_fd=1.12 (>2: 0.04) fro copy/other/self=0.35/0.31/37.77 | tr/3 copy=0.12 other=0.07 self=-18.90 | ideal copy=25.51 self=-24.49
+[B2 d=0.2] t=0.50 S_fd=0.92 (>2: 0.05) fro copy/other/self=0.03/0.03/3.32 | tr/3 copy=0.00 other=-0.00 self=-1.62 | ideal copy=2.00 self=0.00
+[B2 d=0.2] t=0.80 S_fd=1.03 (>2: 0.04) fro copy/other/self=0.06/0.05/8.07 | tr/3 copy=0.02 other=-0.00 self=-4.16 | ideal copy=3.13 self=-1.88
+[B2 d=0.2] t=0.90 S_fd=1.05 (>2: 0.05) fro copy/other/self=0.12/0.11/14.39 | tr/3 copy=0.04 other=0.00 self=-7.45 | ideal copy=5.56 self=-4.44
+[B2 d=0.2] t=0.95 S_fd=1.09 (>2: 0.04) fro copy/other/self=0.22/0.19/22.79 | tr/3 copy=0.07 other=0.03 self=-11.83 | ideal copy=10.53 self=-9.47
+[B2 d=0.2] t=0.98 S_fd=1.13 (>2: 0.04) fro copy/other/self=0.31/0.28/32.57 | tr/3 copy=0.12 other=0.07 self=-17.46 | ideal copy=25.51 self=-24.49
+[E d=0.1] t=0.50 self           n= 128 follow(tr/3)=-1.7637±0.0330 |J|=3.3686 dist=0.000
+[E d=0.1] t=0.50 slot_copy      n= 730 follow(tr/3)=+0.0002±0.0016 |J|=0.0289 dist=0.000
+[E d=0.1] t=0.50 slot_near      n=1280 follow(tr/3)=-0.0024±0.0012 |J|=0.0259 dist=0.039
+[E d=0.1] t=0.50 slot_far       n=1280 follow(tr/3)=-0.0006±0.0002 |J|=0.0122 dist=0.614
+[E d=0.1] t=0.50 face_adjacent  n= 730 follow(tr/3)=-0.0021±0.0035 |J|=0.0692 dist=0.136
+[E d=0.1] t=0.50 face_near      n=1280 follow(tr/3)=-0.0035±0.0024 |J|=0.0613 dist=0.120
+[E d=0.1] t=0.50 face_far       n=1280 follow(tr/3)=-0.0024±0.0007 |J|=0.0304 dist=0.597
+[E d=0.1] t=0.50 context        n= 128 follow(tr/3)=-0.2743±0.0552 |J|=1.0967 dist=0.000
+[E d=0.1] t=0.80 self           n= 128 follow(tr/3)=-4.2849±0.0937 |J|=8.2987 dist=0.000
+[E d=0.1] t=0.80 slot_copy      n= 730 follow(tr/3)=+0.0045±0.0031 |J|=0.0471 dist=0.000
+[E d=0.1] t=0.80 slot_near      n=1280 follow(tr/3)=-0.0014±0.0021 |J|=0.0433 dist=0.039
+[E d=0.1] t=0.80 slot_far       n=1280 follow(tr/3)=-0.0011±0.0003 |J|=0.0189 dist=0.614
+[E d=0.1] t=0.80 face_adjacent  n= 730 follow(tr/3)=+0.0014±0.0074 |J|=0.1192 dist=0.136
+[E d=0.1] t=0.80 face_near      n=1280 follow(tr/3)=+0.0000±0.0041 |J|=0.0936 dist=0.120
+[E d=0.1] t=0.80 face_far       n=1280 follow(tr/3)=-0.0036±0.0010 |J|=0.0506 dist=0.597
+[E d=0.1] t=0.80 context        n= 128 follow(tr/3)=-0.4058±0.1075 |J|=1.7843 dist=0.000
+[E d=0.1] t=0.95 self           n= 128 follow(tr/3)=-12.0805±0.3460 |J|=23.9249 dist=0.000
+[E d=0.1] t=0.95 slot_copy      n= 730 follow(tr/3)=+0.0330±0.0157 |J|=0.1885 dist=0.000
+[E d=0.1] t=0.95 slot_near      n=1280 follow(tr/3)=+0.0126±0.0079 |J|=0.1500 dist=0.039
+[E d=0.1] t=0.95 slot_far       n=1280 follow(tr/3)=-0.0024±0.0008 |J|=0.0587 dist=0.614
+[E d=0.1] t=0.95 face_adjacent  n= 730 follow(tr/3)=+0.0819±0.0261 |J|=0.4784 dist=0.136
+[E d=0.1] t=0.95 face_near      n=1280 follow(tr/3)=+0.0590±0.0073 |J|=0.3100 dist=0.120
+[E d=0.1] t=0.95 face_far       n=1280 follow(tr/3)=-0.0126±0.0024 |J|=0.1763 dist=0.597
+[E d=0.1] t=0.95 context        n= 128 follow(tr/3)=+0.3323±0.2686 |J|=6.3808 dist=0.000
+[C cfg=1.0 shift=0.0] t0=0.50 gap med=0.0252 p90=0.0895 <merge=0.242 err med=0.0636 kappa=0.246
+    per-slot: nearest true copy med=0.0061 (<merge 0.582) | NN other-face med=0.0028 (<merge 0.897) | NN is true copy 0.305
+[C cfg=1.0 shift=0.0] t0=0.80 gap med=0.0149 p90=0.0508 <merge=0.303 err med=0.0415 kappa=0.180
+    per-slot: nearest true copy med=0.0055 (<merge 0.662) | NN other-face med=0.0035 (<merge 0.859) | NN is true copy 0.467
+[C cfg=1.0 shift=0.0] t0=0.90 gap med=0.0114 p90=0.0350 <merge=0.351 err med=0.0285 kappa=0.174
+    per-slot: nearest true copy med=0.0049 (<merge 0.736) | NN other-face med=0.0037 (<merge 0.863) | NN is true copy 0.590
+[C cfg=1.0 shift=0.0] t0=0.95 gap med=0.0084 p90=0.0223 <merge=0.470 err med=0.0180 kappa=0.182
+    per-slot: nearest true copy med=0.0039 (<merge 0.858) | NN other-face med=0.0032 (<merge 0.917) | NN is true copy 0.705
+done in 1605s

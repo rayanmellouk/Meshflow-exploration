@@ -23,3 +23,10 @@ data/
 
 # Local upstream checkout, weights and data used to run the GPU diagnostics
 external/
+
+# LaTeX build files of the report
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk

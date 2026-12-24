@@ -12,9 +12,11 @@ These scripts produced everything in [`results/raw`](../results/raw). They canno
 | [`exp6_connectivity_head.py`](exp6_connectivity_head.py) | experiment J: a small pairwise head trained on frozen activations, used for welding |
 | [`exp6_nearest_training_mesh.py`](exp6_nearest_training_mesh.py) | experiment J, CPU: Chamfer distance of generated shapes to the nearest training mesh |
 | [`exp7_training_meshes.py`](exp7_training_meshes.py) | experiment K: parts A, B, B2, C, E of exp1 on 56 training meshes |
+| [`exp8_other_categories.py`](exp8_other_categories.py) | experiment L: the same parts on the lamp, chair and table checkpoints, test and training meshes |
+| [`exp9_coupling_adapter.py`](exp9_coupling_adapter.py) | experiment M: small adapters on the frozen table checkpoint, with and without a corner-to-corner channel |
 | [`exp1_export_tables.py`](exp1_export_tables.py) | rounds the exp1 JSON files into small tables (`results/raw/dash`) |
 
-`exp1_*` are kept exactly as they were run. `exp2` to `exp6` import `exp1_copy_diagnostics.py` and reuse its mesh loading, states and metrics.
+`exp1_*` are kept exactly as they were run. `exp2` to `exp9` import `exp1_copy_diagnostics.py` and reuse its mesh loading, states and metrics.
 
 ## exp1 commands
 
@@ -199,6 +201,30 @@ python tools/exp7_training_meshes.py --parts A,B,B2,E,C --out output/exp7   # 17
 A wrapper around `exp1_copy_diagnostics.py`: it replaces the mesh loader by one that returns 56 training meshes (NumPy seed 0 among the 499 training meshes with more than 20 and fewer than 800 faces) and calls the original `main`, so flags, metrics, seeds and precision are those of exp1. The log line of exp1 still prints "test meshes". Output: `<out>/exp1_ABB2EC.json`, archived as `results/raw/exp7_training_meshes.json`.
 
 Results and interpretation: [notes/training_meshes.md](../notes/training_meshes.md).
+
+## Experiment L: `exp8_other_categories.py`
+
+```bash
+python tools/exp8_other_categories.py --split test --parts A,B,B2,E,C \
+    --ckpt output/120m-ot-v-chair/checkpoints/last.pt \
+    --data downloaded_data/shapenet-03001627 --out output/exp8/chair_test     # about 30 to 45 min per run
+```
+
+The same wrapper as exp7 with the split as an argument (`--split test` or `train`): 56 meshes drawn with NumPy seed 0 among the meshes of that split with more than 20 and fewer than 800 faces. Checkpoint and data folder are exp1's `--ckpt` and `--data`. It was run for chair (`shapenet-03001627`), table (`shapenet-04379243`) and lamp (`shapenet-03636649`), both splits each. Outputs are archived as `results/raw/exp8_<category>_<split>.json` without the per-record list of part E, with the logs next to them.
+
+Results and interpretation: [notes/cross_checkpoint.md](../notes/cross_checkpoint.md).
+
+## Experiment M: `exp9_coupling_adapter.py`
+
+```bash
+python tools/exp9_coupling_adapter.py --out output/exp9/table                                  # three seeds of the two adapters
+python tools/exp9_coupling_adapter.py --out output/exp9/table_controls --controls \
+    --load output/exp9/table/adapters.pt                                                       # control arms, scored next to seed 0
+```
+
+The table checkpoint stays frozen. An adapter (427k parameters) reads the input of the network's final layer, the current state and the endpoint estimate, and adds a correction to that estimate. `coupled` lets every corner attend to its 32 nearest corners of other faces and to its two face-mates; `local` is the same module restricted to the corner and its face-mates. They are fitted for 12,000 steps on 386 meshes of the test split and scored on the 128 others. `--controls` trains four more arms with one seed (both adapters with an added term on the gap between true copies, and both without the network's features) and adds a check of the noise alignment. Every run also scores a scalar rescale of the input, the average over true copies, sampling from pure noise and a distance-matched selectivity control; the archived first run predates those and does not have them. Outputs: `<out>/exp9_coupling_adapter.json` and `adapters.pt`.
+
+Results and interpretation: [notes/coupling_adapter.md](../notes/coupling_adapter.md).
 
 ## Export script
 

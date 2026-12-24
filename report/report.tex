@@ -1,0 +1,387 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,caption,xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Xt}{\widetilde X_0}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\input{generated/numbers.tex}
+
+\title{\vspace{-1.2cm}How does MeshFlow weld its triangles?\\[2pt]
+\large A diagnostic study of the released models}
+\author{Rayan Mellouk\\ \small ENS Paris-Saclay (MVA) and \'Ecole Polytechnique}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\begin{abstract}
+\noindent MeshFlow \cite{meshflow} generates meshes as triangle soups with flow matching: every face
+carries its own three corners, and the output is a mesh only if corners that stand for the same
+vertex end at the same point. I study how the four released ShapeNet checkpoints achieve this,
+without retraining them. (i) Welding is a contraction problem with relative rate $1/(1-t)$; Euler
+integration solves it exactly for the ideal field, provided the network and the integrator use the
+same clock. The optional time shift of the public sampler breaks this, and a consistent version is
+free. (ii) On meshes of the training split the networks are within $\CROSSCTRAINOFF\%$ of the ideal contraction
+for $0.3\le t\le0.95$; on unseen meshes they are not, and after integration the nearest corner is the right
+one for only \CROSSNNTESTMIN--\CROSSNNTESTMAX\% of the corners. This gap is present in all four checkpoints,
+including those trained on about six and nine times as many shapes as the smallest. (iii) In both regimes a corner responds
+to its true copy about as much as to the other corners of the copy's face (ratio $0.9$--$1.3$): the networks place corners,
+they do not relate them. (iv) A small corner-to-corner module trained on top of a frozen network
+doubles the share of copies that meet (\ADWITHINBASE\% to \ADWITHINCW\%) when given a welding
+objective, where the same module without the cross-face channel does not; but it does not change
+which corner ends up nearest, and perfect coupling would lower the median position error by only
+\ADORACLEPCT\%. Closing gaps and identifying copies are separate problems, and the second appears to
+be limited by position accuracy on unseen shapes.
+The code, raw outputs and longer notes are at
+\url{https://github.com/rayanmellouk/Meshflow-exploration}.
+\end{abstract}
+
+\section{Setting}
+
+\paragraph{Representation.} A mesh with $N$ triangles is a tensor $X\in\R^{N\times3\times3}$, one
+row per corner. I call a corner a \emph{slot}; two slots of different faces are \emph{copies} if they
+are the same vertex of the reference mesh. MeshFlow learns a velocity field $v_\theta(X_t,t)$ by flow matching \cite{fm} on the
+linear path
+\[
+X_t=(1-t)\,\Xt+t\,X_1,\qquad U=X_1-\Xt,
+\]
+where $X_1$ is the data and $\Xt$ is Gaussian noise matched to the data by an optimal assignment of
+faces and corner orders. Samples are drawn with $49$ Euler updates on a uniform grid. The network
+(EquiDiT, 12 blocks, width 768, 120M parameters) keeps one residual stream per corner, but faces
+exchange information only through attention between \emph{pooled} face tokens \cite{deepsets}
+$f_i=\tfrac13\sum_j h_{ij}$, and the message a face receives is added identically to its three
+corners. So no operation of a block addresses a single corner of another face.
+
+\paragraph{Models and data.} I use the released velocity-prediction checkpoints for bench, lamp,
+chair and table (exponential-moving-average weights), at upstream commit \texttt{cd7b47d}, and the released splits, keeping
+meshes with more than 20 and fewer than 800 faces. Distances are fractions of the bounding box. The
+\emph{merge radius} is the paper's $0.015/1.9\approx0.0079$. Most experiments start from a noised
+reference mesh, $X_t$ built from a known $X_1$, so that the reference connectivity is available to
+score the output. Nothing is retrained except the small modules of Section~\ref{sec:adapter}.
+
+\section{Welding as a contraction problem}\label{sec:theory}
+
+Let $a,b$ be copies, so $X_1^a=X_1^b$, and $d_t=X_t^a-X_t^b$. The data terms cancel:
+\begin{equation}\label{eq:contraction}
+d_t=(1-t)\,(\Xt^a-\Xt^b),\qquad \Delta U:=U_a-U_b=-\frac{d_t}{1-t}.
+\end{equation}
+The gap closes linearly in time, but as a function of the current state, which is all the network
+sees, the required relative velocity is the gap times $1/(1-t)$: a slope of $2$ at $t=0.5$ and $100$
+at $t=0.99$. For the marginal field $v^*=\E[U\mid X_t]$ the same computation gives
+$v^*_a-v^*_b=(\E[X_1^a-X_1^b\mid X_t]-d_t)/(1-t)$, so \eqref{eq:contraction} holds wherever the
+posterior is sure that the two slots coincide.
+
+\begin{proposition}[Euler welds exactly on a consistent grid]\label{prop:euler}
+For the relative field $\dot d=-d/(1-t)$ and any grid $0=t_0<\dots<t_K=1$, explicit Euler gives
+$d_{n+1}=d_n\,(1-t_{n+1})/(1-t_n)$, hence $d_K=0$.
+\end{proposition}
+The product telescopes; in fact the last step alone is the extrapolation
+$\widehat X_1=X_t+(1-t)\,v$ and has factor zero. Unwelded copies therefore come from the learned field
+and not from the discretisation. Three remarks shape the experiments.
+
+\emph{Stiffness.} If $v_\theta(\cdot,t)$ is $L$-Lipschitz, moving one copy by $\eta$ changes
+$\Delta v$ by at most $\sqrt2L\|\eta\|$, whereas \eqref{eq:contraction} requires $\|\eta\|/(1-t)$.
+The ideal relation cannot hold on an open set once $1-t<1/(\sqrt2L)$. The released configurations
+also draw training times as $t=\mathrm{sigmoid}(z)$, $z\sim\mathcal N(0,1)$, so that only $1.4\%$ of
+training times exceed $0.9$ and $0.16\%$ exceed $0.95$, where $8\%$ and $4\%$ of the sampler's
+evaluations lie.
+
+\emph{Welding does not need coupling.} Suppose every slot is sent to a point $q$ that the rest of the
+shape determines, $v_a=(q-x_a)/(1-t)$ and likewise for $b$. Then $v_a-v_b=-d_t/(1-t)$ exactly, while
+$\partial v_a/\partial x_b=0$. Copies can meet without any interaction between them. Under this
+mechanism the endpoint estimate $\widehat X_1^a$ does not depend on $x_a$, which is measurable
+(Section~\ref{sec:mechanism}).
+
+\emph{One clock.} The telescoping uses the fact that the network is evaluated at the time the
+integrator is at. This is what the next section is about.
+
+\section{The time shift of the public sampler}\label{sec:shift}
+
+The public sampler has an option \texttt{timestep\_shift}, with
+$\varphi_s(t)=st/(1+(s-1)t)$, the shift used for rectified-flow image models \cite{sd3}. It wraps the model so that it receives $\varphi_s(t)$, and leaves the
+solver on the uniform grid: each update is $x\leftarrow x+\tfrac1m\,v_\theta(x,\varphi_s(t_n))$. A
+change of clock $y(t)=x(\varphi_s(t))$ satisfies $\dot y=\varphi_s'(t)\,v_\theta(y,\varphi_s(t))$; the
+factor $\varphi_s'$ is missing, so the wrapper integrates another field.
+
+\begin{proposition}[Residual gap of the label-only shift]\label{prop:shift}
+For the ideal relative field, $m$ uniform Euler steps with shifted labels leave
+\[
+\frac{d_m}{d_0}=R_m(s)=\prod_{k=1}^{m}\Bigl(1-\frac{1-s}{m}-\frac{s}{k}\Bigr),
+\]
+which is $0$ for $s=1$ and $R_{49}(0.3)=0.1156$. In continuous time
+$d(t)=d(0)\,e^{-(1-s)t}(1-t)^s$.
+\end{proposition}
+\emph{Proof.} $1/(1-\varphi_s(t))=1-s+s/(1-t)$, so step $n$ multiplies the gap by
+$1-\tfrac1m\bigl(1-s+\tfrac{s}{1-n/m}\bigr)$; substitute $k=m-n$. \qed
+
+Stepping on the shifted grid, $\tau_n=\varphi_s(n/m)$ with increments $\tau_{n+1}-\tau_n$, uses the
+same network evaluations and restores Proposition~\ref{prop:euler}. Table~\ref{tab:shift} compares
+the three samplers on the bench checkpoint: the label-only shift costs 76 points of corner proximity
+and 19 points of 1-NNA (1-nearest-neighbour accuracy between generated and test shapes, ideal
+$50\%$), and the consistent grid recovers both. With $s=0.5$ the consistent grid gives
+closer corners than no shift on 258 of 280 paired shapes. The shift is disabled in the released
+ShapeNet configurations and the paper does not state its sampling settings, so this concerns the
+public code path and not the published numbers.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lccc}\toprule
+Sampler (49 updates) & Corners in radius (\%) & 1-NNA (\%) & Manifold edges (\%)\\\midrule
+No shift & $99.3\pm0.2$ & $57.9\pm4.7$ & $50.8\pm3.7$\\
+Label-only shift, $s=0.3$ (public code) & $22.9\pm1.0$ & $77.3\pm2.6$ & $0.0\pm0.0$\\
+Consistent grid, $s=0.3$ & $99.3\pm0.4$ & $56.1\pm3.4$ & $57.7\pm2.0$\\\bottomrule
+\end{tabular}
+\caption{Bench checkpoint, guidance scale 1, 56 generated shapes per run, mean $\pm$ s.d.\ over 5 seeds. Corner proximity:
+share of corners with a corner of another face within the merge radius. Manifold edges: share of
+edges with exactly two faces after merging corners closer than $0.002$.}\label{tab:shift}
+\end{table}
+
+\paragraph{The usual metrics do not see connectivity.} In the same benchmark (210 runs), going from
+49 to 8 Euler updates leaves 1-NNA within the seed spread ($57.9\to60.5$) while the share of manifold
+edges after a $0.002$ weld falls from $50.8\%$ to $9.1\%$. Test meshes welded the same way have
+$94\%$ ($89\%$ at the paper's radius). The consistent grid keeps more manifold edges at every number
+of updates ($24.7\%$ at 8), and the export rule of the public code, which quantises to 2048 bins and
+merges identical vertices, leaves $2.8$ vertices per face, i.e.\ a soup (Figure~\ref{fig:bench}). A
+sampler can therefore be tuned on distribution metrics and lose the mesh.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.9\linewidth,trim=0 8 0 62,clip]{../figures/sampler_benchmark.png}
+\caption{Bench checkpoint, 5 seeds of 56 shapes per setting (mean $\pm$ s.d.). Left and middle:
+share of manifold edges after a $0.002$ weld against the number of Euler updates, at guidance
+scales 1 and 2. Right: 1-NNA at guidance scale 1; the grey band is what 56 training meshes score.}\label{fig:bench}
+\end{figure}
+
+\section{What the networks do on known states}\label{sec:mechanism}
+
+\paragraph{Measurements.} For copies $a,b$ and the predicted relative velocity
+$\Delta v=v_a-v_b$, I measure the least-squares slope of $\Delta v$ on the ideal $\Delta U$,
+\[
+c(t)=\frac{\sum_{\text{pairs}}\langle\Delta v,\Delta U\rangle}{\sum_{\text{pairs}}\|\Delta U\|^2}
+\qquad(c=1\text{ is ideal}),
+\]
+pooled over all copy pairs, and the median error of the one-step estimate
+$\widehat X_1=X_t+(1-t)v$. The \emph{copy selectivity} is the ratio
+$S=\|\partial v_a/\partial x_b\|\,/\,\overline{\|\partial v_a/\partial x_{b'}\|}$ between the response to
+the true copy $b$ and to the two other corners $b'$ of $b$'s face ($S=1$: no preference), by autograd
+and by finite differences. The \emph{endpoint self-sensitivity} is
+$1+(1-t)\,\tfrac13\operatorname{tr}\partial v_a/\partial x_a$: it is $0$ for the contextual attractor
+of Section~\ref{sec:theory} and $1$ if the network leaves the corner where it is. Finally I integrate
+from $X_{t_0}$ to $t=1$ and ask, for each corner, whether the nearest corner of another face is one
+of its true copies. Each checkpoint is run on 56 meshes of its test split and 56 of its training
+split, with the same code and seeds (Table~\ref{tab:cross}, Figure~\ref{fig:cross}).
+
+\input{generated/table_cross.tex}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth,trim=0 20 0 62,clip]{../figures/cross_checkpoint.png}
+\caption{Left: contraction coefficient $c(t)$. Middle: median error of the one-step endpoint
+estimate. Right: share of corners whose nearest corner is a true copy after integrating from
+$t_0=0.5$ (bars; dark: test, light: training) and autograd copy selectivity at five times (markers).
+Solid lines: test meshes; dashed: training meshes.}\label{fig:cross}
+\end{figure}
+
+\paragraph{The outcome depends on whether the shape was seen.} On training meshes all checkpoints
+are close to the ideal field: $c=\CROSSCTRAINMIN$--$\CROSSCTRAINMAX$ at $t=0.95$, and the one-step estimate at
+$t=0.5$ is within $\CROSSERRTRAINMAX$ of the reference, where keeping the input would leave about $0.2$.
+On test meshes $c$ falls to $\CROSSCTESTMIN$--$\CROSSCTESTMAX$ at $t=0.95$, the one-step error is
+$\CROSSRATIOMIN$ to $\CROSSRATIOMAX$ times larger, and after integration the nearest corner is a
+true copy for $\CROSSNNTESTMIN$--$\CROSSNNTESTMAX\%$ of corners instead of
+$\CROSSNNTRAINMIN$--$\CROSSNNTRAINMAX\%$. The late drop of $c$ predicted by the stiffness argument is
+visible on training meshes too ($c=\CROSSCNNTRAINMIN$--$\CROSSCNNTRAINMAX$ at $t=0.99$), but it is
+the smaller part of what happens on test meshes. More training data does not close the gap: from
+bench to table the training set grows ninefold, the test error at $t=0.5$ stays at
+$\CROSSERRTESTMIN$--$\CROSSERRTESTMAX$, and what changes is that the training meshes are fitted slightly less exactly.
+Lamp, whose training set is the size of bench's, gives the same picture as bench, so the category is not what matters either.
+For the bench checkpoint, $85\%$ of the shapes generated from noise are closer (Chamfer) to some
+training mesh than the 90th percentile of the distance between two samplings of one training
+surface, against $30\%$ of test meshes.
+
+\paragraph{The mechanism does not.} The autograd selectivity is between $\CROSSSMIN$ and $\CROSSSMAX$
+on every checkpoint and split, and at most $\CROSSSFDMAX$ with finite differences. A corner reacts to
+its copy about as much as to the rest of the copy's face, i.e.\ at the resolution of the pooled face
+token. On the bench checkpoint, attention puts $2.3$--$2.9$ times the uniform mass on faces sharing a
+vertex and $2.3$--$2.5$ times on equally close faces that share none, and a linear probe on hidden
+features separates true copies from the nearest non-copies with AUC $0.54$--$0.68$. The endpoint
+self-sensitivity is $\CROSSSELFTRAINMIN$--$\CROSSSELFTRAINMAX$ on training meshes: there the
+networks behave as the contextual attractor, each corner being sent to its stored position whatever
+its current one. On test meshes it is $\CROSSSELFTESTMIN$--$\CROSSSELFTESTMAX$.
+
+So two statements that looked like one are separate. That copies fail to meet is, in these
+checkpoints, mostly a failure to reconstruct unseen shapes. That the network does not relate copies
+holds everywhere, and it is harmless exactly when positions are accurate.
+
+\section{Inside the bench checkpoint}\label{sec:inside}
+
+Three further experiments on the bench checkpoint look for information about copies inside the
+network, and each comes back with little.
+
+\paragraph{Most of the positional encoding is not used.} Each coordinate $p$
+enters through $\sin(2^kp)$ and $\cos(2^kp)$ for $k=0,\dots,19$, in units where the injected noise
+is standard normal.
+\begin{proposition}[Phase attenuation]\label{prop:fourier}
+For $X_t=tX_1+(1-t)\varepsilon$ with $\varepsilon\sim\mathcal N(0,1)$ independent of $X_1$,
+\[
+\E\bigl[e^{i\omega X_t}\mid X_1\bigr]=e^{i\omega tX_1}\,e^{-\frac12\omega^2(1-t)^2}.
+\]
+\end{proposition}
+This is the characteristic function of a Gaussian. With $\omega=2^k$ the expected feature of octave
+$k$ is the clean one damped by $\exp(-\tfrac12(2^k(1-t))^2)$: about $2\times10^{-6}$ for $k=8$ at
+$t=0.98$, and in general below $10^{-3}$ two octaves above $\log_2\!\bigl(1/(1-t)\bigr)$ (the noise is in fact matched to the data, so this is an approximation). The released
+model agrees: zeroing octaves $4$ to $19$ at inference ($96$ of $123$ input channels) changes the
+predicted velocity by $0.3$--$1.9\%$ and leaves $c(t)$ unchanged, and sampling with octaves $0$ to
+$5$ only gives the same corner proximity ($96.8\%$ against $96.5\%$ within the radius). What the high
+octaves do produce is a small high-frequency ripple: autograd Jacobian norms fall by a factor $52$ to
+$420$ without octaves $8$ to $19$, which is why I report finite differences next to autograd
+throughout.
+
+\paragraph{Attention follows distance, and features barely encode copy identity.} Face attention puts
+$2.3$--$2.9$ times the uniform mass on faces that share a vertex with the query, and $2.3$--$2.5$
+times on the same number of nearest faces that share none. Setting the attention update of any
+single layer from 2 to 11 to zero leaves the share of the copy gap closed in one step within $0.06$
+of the released model; the first two layers matter most, and removing all attention cuts that share
+from $0.83$ to $0.35$ at $t=0.5$: the computation is distributed. A linear probe on the hidden
+features of two corners separates true copies from the nearest non-copies with AUC $0.54$--$0.68$
+only, and from distance-matched non-copies with AUC $0.69$--$0.83$, where the distance between their
+predicted positions already gives $0.70$--$0.75$.
+
+\paragraph{A trained welding rule adds little, and the model reproduces its training set.} A
+pairwise head (85k parameters) trained on frozen features to say which nearby corners are copies,
+and used to weld in place of a radius, improves on the best radius only modestly on unseen meshes
+(pair F1 $0.45\to0.50$--$0.55$ after a last sampler step), most of it from distances alone; when the
+sampler leaves copies far apart, no rule recovers the connectivity (F1 below $0.18$). The same
+experiment is where the train/test gap of Section~\ref{sec:mechanism} first showed: integrating
+from $t_0=0.5$, copies end $0.0011$ apart on training meshes and $0.028$ apart on test meshes.
+
+
+\section{An intervention: giving corners a channel}\label{sec:adapter}
+
+The measurements above are observational. To test what a corner-to-corner path would change, I
+keep the table checkpoint frozen and train a small module on top of it. With $h$ the per-corner input
+of the network's last layer, an adapter corrects the endpoint estimate,
+\[
+\widehat X_1'=\widehat X_1+\Delta_\phi(h,X_t,\widehat X_1,t),\qquad v'=(\widehat X_1'-X_t)/(1-t),
+\]
+through two attention blocks over a neighbourhood of each corner and an output that adds an
+attention-weighted mean of the displacements to the neighbours (427k parameters, zero at
+initialisation). In the \emph{coupled} version the neighbourhood is the corner, its two face-mates
+and the 32 nearest corners of other faces in $\widehat X_1$; in the \emph{local} version only the
+corner and its face-mates. Parameters, inputs, initial weights, batches and loss are identical, so
+the two differ by the cross-face corner channel alone. Since the network has nothing to correct on
+its training meshes, the adapters are fitted on 386 meshes of the test split and scored on the
+\ADNHELD{} others. The loss is the squared endpoint error relative to the frozen network's; a
+second pair of adapters adds a \emph{welding term}, the squared gap between true copies relative to
+the frozen network's. Table~\ref{tab:adapter} and Figure~\ref{fig:adapter} give the results.
+
+\input{generated/table_adapter.tex}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth,trim=0 20 0 62,clip]{../figures/coupling_adapter.png}
+\caption{Left: position error of the one-step estimate on held-out meshes. Middle: after
+integration from $t_0=0.5$. Right: finite-difference response of a corner to its true copy,
+relative to two controls (128 targets on 8 meshes).}\label{fig:adapter}
+\end{figure}
+
+\paragraph{Only the coupled module turns a welding objective into welds.} With the welding term, the
+coupled adapter brings \ADWITHINCW\% of copy pairs within the merge radius after integration,
+against \ADWITHINBASE\% for the frozen network (higher on \ADWITHINWINS{} of \ADNHELD{} meshes),
+and raises the late contraction $c(0.98)$ from \ADCLATEBASE{} to \ADCLATECW. The local adapter
+receives the same supervision, narrows the median gap (\ADGAPLW{} against \ADGAPBASE) and stays
+at \ADWITHINLW\% of pairs within the radius, which fits the idea that bringing two copies together
+requires each to know where the other is. The welding arms have one seed and one loss weight.
+Table~\ref{tab:adapter} averages per-mesh statistics over \ADNHELD{} other meshes, which is why its
+frozen-network row differs from the table/test row of Table~\ref{tab:cross}.
+
+\paragraph{It is not sufficient for connectivity.} The share of corners whose nearest corner is a
+true copy stays at \ADNNMIN--\ADNNMAX\% for the frozen network and every adapter of Table~\ref{tab:adapter}, and with the coupled welding adapter
+\ADDEGCW\% of the faces collapse under a $0.002$ weld (\ADDEGBASE\% for the frozen network,
+\ADDEGREF\% for reference meshes). The channel pulls a corner towards what is near, and what is near
+is mostly not a copy, because positions are off by $0.03$. The selectivity shows the same thing:
+for this adapter it is \ADSELCW{} against the copy's face-mates, but \ADSELCWDIST{} against the
+corner of an unrelated face closest in distance, and \ADSELCWCLOSE{} on the \ADSELNCLOSE{} of
+\ADSELNTARGETS{} targets where that corner is within $10\%$ of the copy's distance
+(\ADSELBASECLOSE{} for the frozen network): what looks like a preference for the copy is a
+preference for what is near. Sampling from pure noise with the adapter switched on from $t=0.4$
+gives closer corners (median distance \ADGENNNCW{} against \ADGENNNBASE) and more manifold edges at
+a tight radius (\ADGENMANCW\% against \ADGENMANBASE\%), but \ADGENDEGCW\% of faces collapsed and
+fewer manifold edges at the paper's radius (\ADGENMANCWMERGE\% against \ADGENMANBASEMERGE\%); it is
+not a better generator.
+
+\paragraph{Perfect coupling would not repair the geometry.} Averaging the estimates of the true
+copies lowers the median position error at $t=0.5$ by \ADORACLEPCT\% (\ADERRBASE{} to \ADERRORACLE;
+\ADORACLEMSEPCT\% in squared error), against \ADCOUPLEDPCT\% (\ADCOUPLEDMSEPCT\%) for the coupled
+adapter: copies of a vertex are misplaced together.
+
+\paragraph{The position error is largely recoverable, and that is not about coupling.} Both
+adapters remove \ADREMOVEDMIN--\ADREMOVEDMAX\% of the squared error on held-out meshes, the local
+one obtaining \ADSHAREMIN--\ADSHAREMAX\% of the coupled one's gain. Without the network's features
+they remove only \ADNOFEATMIN--\ADNOFEATMAX\% at $t=0.5$ and \ADNOFEATLATEMIN--\ADNOFEATLATEMAX\%
+later, so much of the information, especially early, is in the last layer and unused. From
+$t=0.95$ the frozen network is about level on unseen meshes with multiplying the input by a
+constant fitted per time on the fitting meshes (\ADBASENINEFIVE{} against \ADRESCALENINEFIVE), and
+worse at $t=0.98$ (\ADBASENINEEIGHT{} against \ADRESCALENINEEIGHT). This is the
+role the paper gives to its refinement model, which is not released; the adapter differs in being
+fitted on the network's actual errors and applied at every step. Correcting positions alone makes
+welding worse: the local adapter leaves \ADWITHINLOCAL\% of copy pairs within the radius, because it
+replaces an error that copies shared by one that they do not.
+
+
+
+\section{Discussion}
+
+\paragraph{What the evidence supports.} These networks weld by position. Each corner is regressed
+towards a location determined by the shape as a whole, and copies coincide to the extent that those
+locations are accurate. On stored shapes they are accurate to a few $10^{-3}$ of the box and most copies
+meet (\CROSSWITHINTRAINMIN--\CROSSWITHINTRAINMAX\% of pairs within the merge radius); on new shapes they are off by more than the merge radius, in a way shared by the copies of
+a vertex, and corners end near \emph{some} corner but usually not their own. Three properties that
+are easy to conflate come apart in every experiment: corners being close, corners being close to
+the right corners, and the result being a valid mesh. Standard distribution metrics see them only when the
+failure is gross (the label-only shift), not when connectivity degrades at roughly fixed shape
+(fewer updates); a consistent sampler improves the first; a corner channel with a welding loss
+improves the first among copies; nothing tried here improves the second. Halving the position error
+(\ADINTERRBASE{} to \ADINTERRCOUPLED{} after integration) leaves it at \ADNNMIN--\ADNNMAX\%, while
+on training meshes, where the error after integration is $0.001$--$0.003$, it is
+\CROSSNNTRAINMIN--\CROSSNNTRAINMAX\%; so it presumably needs errors below the spacing between
+distinct vertices, which no method here reaches on unseen shapes.
+
+\paragraph{Limitations.} All four checkpoints are single ShapeNet categories with at most 4{,}627
+training meshes, so training-set size and category vary together and nothing here speaks for the
+Objaverse-scale model of the paper, for which no weights are public. States are noised references,
+not sampler trajectories, except where stated. Selectivity and group perturbations use
+8 meshes (5 for lamp training meshes); probes are fitted on 42 bench test meshes and scored on 14, with a single split. The paper's post-processing relies on a refinement model that is not released, so welded
+meshes are obtained with a plain radius merge. The adapters are supervised on test-split meshes,
+were not tuned, and are trained on a frozen network; an end-to-end model with a corner channel
+could behave differently. The diagnostic code aligns noise to data at a different coordinate scale
+than upstream's training code; measured on the table checkpoint this changes the one-step error at
+$t=0.5$ from \ADALIGNEONE{} to \ADALIGNUP{} on unseen meshes and from \ADALIGNTRAINEONE{} to
+\ADALIGNTRAINUP{} on training meshes, so the training-mesh errors are probably overstated and the
+test/training ratios understated by about a quarter.
+
+\paragraph{What I would do next.} (i) Retrain with endpoint prediction,
+$v_\theta=(D_\theta(X_t,t)-X_t)/(1-t)$, which makes welding the equality of two predicted positions
+and supplies the singular factor analytically; the code path exists upstream but no released
+configuration uses it. (ii) Train a corner channel end to end with a loss that also penalises merging
+non-copies, to see whether identification can be learned once contraction is available. (iii) Report
+connectivity statistics next to 1-NNA when comparing samplers or models.
+
+
+
+\begin{thebibliography}{9}\small
+\bibitem{meshflow} Q.~Sun, K.~Nakayama, J.~N.~Yan, Q.~Huang, A.~Rush, L.~Guibas, G.~Wetzstein, J.~Liao,
+G.~Yang. \emph{MeshFlow: Mesh Generation with Equivariant Flow Matching}. SIGGRAPH 2026.
+arXiv:2606.23489.
+\bibitem{fm} Y.~Lipman, R.~T.~Q.~Chen, H.~Ben-Hamu, M.~Nickel, M.~Le. \emph{Flow Matching for
+Generative Modeling}. ICLR 2023.
+\bibitem{sd3} P.~Esser et al. \emph{Scaling Rectified Flow Transformers for High-Resolution Image
+Synthesis}. ICML 2024.
+\bibitem{deepsets} M.~Zaheer, S.~Kottur, S.~Ravanbakhsh, B.~P\'oczos, R.~Salakhutdinov, A.~Smola.
+\emph{Deep Sets}. NeurIPS 2017.
+\end{thebibliography}
+\end{document}

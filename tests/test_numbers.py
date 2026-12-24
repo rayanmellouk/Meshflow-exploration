@@ -73,3 +73,64 @@ def test_training_meshes():
     for meshes in ("test", "training"):
         for t in (0.5, 0.8, 0.9, 0.95, 0.98):
             assert 0.9 < L(b, meshes, t=t)["selectivity_geomean"] < 1.06
+
+
+def test_cross_checkpoint():
+    L = results.l_lookup
+    a, b, c = results.load_l_onestep(), results.load_l_jacobian(), results.load_l_integration()
+    cats = results.l_categories()
+    assert cats == ["bench", "lamp", "chair", "table"]
+    for k in cats:
+        # near-ideal contraction and small error on training meshes, neither on test meshes
+        assert L(a, k, "training", t=0.95)["projection_coefficient_c"] > 0.95
+        assert L(a, k, "test", t=0.95)["projection_coefficient_c"] < 0.8
+        assert L(a, k, "test", t=0.5)["endpoint_error_median"] > 10 * L(a, k, "training", t=0.5)["endpoint_error_median"]
+        assert L(c, k, "training", t0=0.5)["frac_slots_nearest_is_true_copy"] > 0.6
+        assert L(c, k, "test", t0=0.5)["frac_slots_nearest_is_true_copy"] < 0.35
+        # no copy selectivity on either split
+        for meshes in ("test", "training"):
+            for t in (0.5, 0.8, 0.9, 0.95, 0.98):
+                assert 0.9 < L(b, k, meshes, t=t)["selectivity_geomean"] < 1.15
+    assert L(a, "chair", "test", t=0.95)["projection_coefficient_c"] == pytest.approx(0.672, abs=1e-3)
+    assert L(a, "table", "training", t=0.5)["endpoint_error_median"] == pytest.approx(0.0037, abs=1e-4)
+    assert results.l_split_size("table", "training") == 4627
+    assert L(a, "lamp", "test", t=0.95)["projection_coefficient_c"] == pytest.approx(0.702, abs=1e-3)
+    assert L(a, "lamp", "training", t=0.5)["endpoint_error_median"] == pytest.approx(0.0021, abs=1e-4)
+    assert (results.l_split_size("lamp", "test"), results.l_split_size("lamp", "training")) == (62, 559)
+
+
+def test_coupling_adapter():
+    L = results.m_lookup
+    one, integ, sel, pair = (results.load_m_onestep(), results.load_m_integration(), results.load_m_selectivity(),
+                             results.load_m_paired())
+    err = lambda t, m: L(one, t=t, method=m)["endpoint_error_median"]
+    assert err(0.5, "base") == pytest.approx(0.0485, abs=1e-4)
+    assert err(0.5, "coupled_s0") == pytest.approx(0.0288, abs=1e-4)
+    assert err(0.5, "local_s0") == pytest.approx(0.0304, abs=1e-4)
+    # perfect coupling barely changes the position error; a scalar matches the network late
+    assert 0.9 < err(0.5, "oracle") / err(0.5, "base") < 1.0
+    assert err(0.98, "rescale") < err(0.98, "base")
+    # most of the gain needs the network's features
+    assert err(0.5, "coupled_nofeat") > 1.4 * err(0.5, "coupled_s0")
+    within = lambda m: L(integ, t0=0.5, method=m)["frac_copy_pairs_below_threshold"]
+    assert within("coupled_weld") == pytest.approx(0.607, abs=2e-3)
+    assert within("base") == pytest.approx(0.307, abs=2e-3)
+    assert abs(within("local_weld") - within("base")) < 0.02
+    assert within("local_s0") < 0.1
+    nn = [L(integ, t0=0.5, method=m)["frac_slots_nearest_is_true_copy"]
+          for m in ("base", "local_s0", "coupled_s0", "local_weld", "coupled_weld")]
+    assert max(nn) - min(nn) < 0.02
+    assert L(integ, t0=0.5, method="coupled_weld")["degenerate_faces_r0.002"] > 0.3
+    r = L(pair, stage="integration", time=0.5, method="coupled_weld", against="local_weld",
+          metric="frac_copy_pairs_below_threshold")
+    assert r["n_higher"] >= 125 and r["n_meshes"] == 128
+    s = lambda m: L(sel, method=m, delta_tokens=0.02)
+    assert s("base")["selectivity_vs_face_mates"] == pytest.approx(1.0, abs=0.05)
+    assert s("coupled_s0")["selectivity_vs_face_mates"] > 2.4
+    assert 1.3 < s("coupled_s0")["selectivity_vs_distance_matched"] < 1.6
+    # on well-matched targets the adapter prefers the copy no more than the frozen network does
+    assert s("base")["n_targets_matched_within_10pct"] == 41
+    assert s("coupled_s0")["selectivity_vs_distance_matched_within_10pct"] < s("base")["selectivity_vs_distance_matched_within_10pct"]
+    # the two noise alignments give the same error on unseen meshes
+    al = {(r["meshes"], r["alignment"], r["t"]): r["err_med"] for r in results.load_m_alignment()}
+    assert al[("unseen", "e1", 0.5)] == pytest.approx(al[("unseen", "upstream", 0.5)], rel=0.03)

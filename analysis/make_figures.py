@@ -1032,6 +1032,134 @@ def fig_training_meshes() -> None:
     _save(fig, "training_meshes")
 
 
+def fig_cross_checkpoint() -> None:
+    """Experiment L: parts A, B and C on every released checkpoint, test against training meshes."""
+    L = results.l_lookup
+    a, b, c = results.load_l_onestep(), results.load_l_jacobian(), results.load_l_integration()
+    cats = results.l_categories()
+    cols = dict(zip(("bench", "lamp", "chair", "table"), (BLUE, VIOLET, ORANGE, GREEN)))
+    ts = (0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99)
+    x = [1 - t for t in ts]
+    fig, (ax, bx, cx) = _figure(ncols=3, height=5.2, wspace=0.36)
+    sizes = ", ".join(f"{k} {results.l_split_size(k, 'training'):,}" for k in cats)
+    _header(
+        fig,
+        "The train/test gap is in every released checkpoint; copy selectivity is in none",
+        f"Experiment L · the code of experiments A, B and C on {N_MESHES} test and {N_MESHES} training meshes per "
+        f"checkpoint.\nTraining meshes passing the face-count filter: {sizes}. Solid: test meshes, dashed: training meshes.",
+    )
+    for k in cats:
+        for meshes, ls, mk in (("test", "-", "o"), ("training", (0, (4, 2)), "s")):
+            ax.plot(x, [L(a, k, meshes, t=t)["projection_coefficient_c"] for t in ts], color=cols[k], ls=ls,
+                    marker=mk, ms=3.6, lw=1.5, label=f"{k}, {meshes}")
+            bx.plot(x, [L(a, k, meshes, t=t)["endpoint_error_median"] for t in ts], color=cols[k], ls=ls,
+                    marker=mk, ms=3.6, lw=1.5)
+    ax.axhline(1.0, color=INK2, lw=1, ls=(0, (1, 2)))
+    for axis in (ax, bx):
+        _late_time_axis(axis, (0.1, 0.5, 0.8, 0.9, 0.95, 0.98, 0.99), 0.07, 0.992)
+        axis.set_xlabel("flow time t (log scale in 1 − t)")
+    ax.set_ylim(0, 1.12)
+    ax.set_ylabel("projection coefficient c(t) (1 = ideal)")
+    ax.set_title("Contraction between copies")
+    ax.legend(loc="lower left", fontsize=7.2, ncol=1)
+    bx.set_yscale("log")
+    bx.set_ylim(3e-4, 0.3)
+    bx.set_ylabel("median error of the one-step estimate (box units)")
+    bx.set_title("Endpoint estimate")
+
+    w = 0.36
+    for i, k in enumerate(cats):
+        for j, (meshes, alpha) in enumerate((("test", 1.0), ("training", 0.45))):
+            v = L(c, k, meshes, t0=0.5)["frac_slots_nearest_is_true_copy"]
+            cx.bar(i + (j - 0.5) * w, v, width=w, color=cols[k], alpha=alpha)
+            cx.text(i + (j - 0.5) * w, v + 0.012, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6, color=INK)
+        for meshes, mk in (("test", "o"), ("training", "s")):
+            sel = [L(b, k, meshes, t=t)["selectivity_geomean"] for t in (0.5, 0.8, 0.9, 0.95, 0.98)]
+            cx.plot([i + (-0.5 if meshes == "test" else 0.5) * w] * len(sel), sel, ls="none", marker=mk, ms=4,
+                    color=INK, mfc="white", mec=INK, mew=1.1, zorder=5)
+    cx.axhline(1.0, color=INK2, lw=1, ls=(0, (1, 2)))
+    cx.set_xticks(range(len(cats)))
+    cx.set_xticklabels(cats)
+    cx.set_ylim(0, 1.45)
+    cx.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    cx.set_ylabel("share of corners (bars) · selectivity, 1 = none (markers)")
+    cx.set_title("Outcome against mechanism")
+    cx.text(0.03, 0.97, "bars: nearest corner is a true copy after\nintegrating from t₀ = 0.5\n(dark: test meshes, light: training)\n"
+            "markers: copy selectivity at five times", transform=cx.transAxes, fontsize=7.4, va="top", color=INK2)
+    fig.subplots_adjust(bottom=0.14)
+    _save(fig, "cross_checkpoint")
+
+
+def fig_coupling_adapter() -> None:
+    """Experiment M: adapters on the frozen table checkpoint, with and without a corner-to-corner channel."""
+    L = results.m_lookup
+    one, integ, sel = results.load_m_onestep(), results.load_m_integration(), results.load_m_selectivity()
+    n = L(one, t=0.5, method="base")["n_meshes"]
+    ts = (0.5, 0.8, 0.9, 0.95, 0.98)
+    x = [1 - t for t in ts]
+    fig, (ax, bx, cx) = _figure(ncols=3, height=5.2, wspace=0.36)
+    _header(
+        fig,
+        "A corner-to-corner channel closes the gaps between copies without identifying them",
+        f"Experiment M · frozen table checkpoint with a 427k-parameter adapter on its endpoint estimate, fitted on 386 unseen "
+        f"meshes and scored on {n} others.\nCoupled: each corner attends to its 32 nearest corners of other faces. Local: "
+        "the same module restricted to the corner's own face.",
+    )
+    lines = (("base", INK, "o", "-", "frozen network"), ("rescale", NEUTRAL, "D", (0, (1, 2)), "scalar rescale of $x_t$"),
+             ("oracle", INK2, "v", (0, (4, 2)), "true copies averaged"),
+             ("local_nofeat", AQUA, "s", (0, (4, 2)), "local, no network features"),
+             ("coupled_nofeat", YELLOW, "o", (0, (4, 2)), "coupled, no network features"),
+             ("local_s0", BLUE, "s", "-", "local adapter"), ("coupled_s0", ORANGE, "o", "-", "coupled adapter"))
+    for m, col, mk, ls, label in lines:
+        ax.plot(x, [L(one, t=t, method=m)["endpoint_error_median"] for t in ts], color=col, marker=mk, ls=ls, ms=4.2,
+                lw=1.5, label=label)
+    ax.set_yscale("log")
+    _late_time_axis(ax, ts, 0.42, 0.984)
+    ax.set_xlabel("flow time t (log scale in 1 − t)")
+    ax.set_ylim(1.8e-3, 0.25)
+    ax.set_ylabel("median error of the one-step estimate (box units)")
+    ax.set_title("Position error on unseen meshes")
+    ax.legend(loc="lower left", fontsize=7.2)
+
+    methods = (("base", INK, "frozen"), ("local_s0", BLUE, "local"), ("coupled_s0", ORANGE, "coupled"),
+               ("local_weld", AQUA, "local\n+ weld"), ("coupled_weld", MAGENTA, "coupled\n+ weld"))
+    metrics = (("frac_copy_pairs_below_threshold", "copy pairs\nwithin\nradius"),
+               ("frac_slots_nearest_is_true_copy", "nearest\ncorner is a\ntrue copy"),
+               ("degenerate_faces_r0.002", "collapsed\nfaces after a\n0.002 weld"))
+    w = 0.16
+    for j, (m, col, label) in enumerate(methods):
+        vals = [L(integ, t0=0.5, method=m)[f] for f, _ in metrics]
+        xs = [i + (j - 2) * w for i in range(len(metrics))]
+        bx.bar(xs, vals, width=w, color=col, label=label.replace("\n", " "))
+        for xx, v in zip(xs, vals):
+            bx.text(xx, v + 0.012, f"{v:.2f}", ha="center", va="bottom", fontsize=6.4, color=INK, rotation=90)
+    bx.set_xticks(range(len(metrics)))
+    bx.set_xticklabels([lab for _, lab in metrics], fontsize=8)
+    bx.set_ylim(0, 0.85)
+    bx.set_ylabel("share")
+    bx.set_title("After integrating from t₀ = 0.5")
+    bx.legend(loc="upper right", fontsize=7.2, ncol=2)
+
+    sm = (("base", INK, "frozen"), ("local_s0", BLUE, "local"), ("coupled_s0", ORANGE, "coupled"),
+          ("coupled_weld", MAGENTA, "coupled\n+ weld"))
+    for j, (m, col, label) in enumerate(sm):
+        r = L(sel, method=m, delta_tokens=0.02)
+        vals = (r["selectivity_vs_face_mates"], r["selectivity_vs_distance_matched"])
+        xs = [i + (j - 1.5) * 0.2 for i in range(2)]
+        cx.bar(xs, vals, width=0.2, color=col, label=label.replace("\n", " "))
+        for xx, v in zip(xs, vals):
+            cx.text(xx, v + 0.04, f"{v:.2f}", ha="center", va="bottom", fontsize=7.2, color=INK)
+    cx.axhline(1.0, color=INK2, lw=1, ls=(0, (1, 2)))
+    cx.set_xticks(range(2))
+    cx.set_xticklabels(["against the copy's\nface-mates", "against the corner of an\nunrelated face closest\nin distance"], fontsize=8)
+    cx.set_ylim(0, 3.4)
+    cx.set_ylabel("response to the true copy, relative (1 = no preference)")
+    cx.set_title("Copy selectivity at t = 0.9")
+    cx.legend(loc="upper right", fontsize=7.4)
+    fig.subplots_adjust(bottom=0.15)
+    _save(fig, "coupling_adapter")
+
+
 FIGURES: dict[str, Callable[[], None]] = {
     "shift_effect": fig_shift_effect,
     "contraction_vs_time": fig_contraction_vs_time,
@@ -1049,6 +1177,8 @@ FIGURES: dict[str, Callable[[], None]] = {
     "sampler_benchmark": fig_sampler_benchmark,
     "connectivity_head": fig_connectivity_head,
     "training_meshes": fig_training_meshes,
+    "cross_checkpoint": fig_cross_checkpoint,
+    "coupling_adapter": fig_coupling_adapter,
 }
 
 

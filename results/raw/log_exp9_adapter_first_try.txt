@@ -1,0 +1,8 @@
+[WARNING] FlashAttention not available — falling back to PyTorch SDPA. Install flash-attn for faster training.
+[INFO] DO NOT USE POSITIONAL ENCODING
+514 unseen meshes: 386 to fit the adapters, 128 to score them
+noise draws aligned in 28s
+parameters: {'coupled_s0': 427123, 'local_s0': 427123, 'coupled_s1': 427123, 'local_s1': 427123, 'coupled_s2': 427123, 'local_s2': 427123}
+[train] step 500 (171s) remaining squared error: coupled_s0=1.153 local_s0=1.157 coupled_s1=1.159 local_s1=1.158 coupled_s2=1.172 local_s2=1.172
+[train] step 1000 (344s) remaining squared error: coupled_s0=1.069 local_s0=1.063 coupled_s1=1.089 local_s1=1.033 coupled_s2=1.034 local_s2=1.090
+[train] step 1500 (511s) remaining squared error: coupled_s0=0.686 local_s0=0.726 coupled_s1=0.712 local_s1=0.769 coupled_s2=0.738 local_s2=0.805

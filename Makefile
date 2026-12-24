@@ -1,8 +1,8 @@
 # CPU-only reproduction of the tables, figures and checks.
-# Usage: make all   (or: make tables | figures | test)
+# Usage: make all   (or: make tables | figures | test | report)
 PYTHON ?= python3
 
-.PHONY: all tables figures test
+.PHONY: all tables figures test report
 
 all: tables figures test
 
@@ -14,3 +14,7 @@ figures:
 
 test:
 	$(PYTHON) -m pytest -q
+
+report:
+	$(PYTHON) -m analysis.report_numbers
+	cd report && latexmk -pdf -interaction=nonstopmode report.tex

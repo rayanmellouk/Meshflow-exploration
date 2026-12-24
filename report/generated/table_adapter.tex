@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}\toprule
+ & \multicolumn{3}{c}{One forward pass} & \multicolumn{3}{c}{Integrated from $t_0=0.5$ (\%)} & \multicolumn{2}{c}{Selectivity, $t=0.9$}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Method & Error, $t=0.5$ & Error, $t=0.95$ & $c(0.98)$ & Copies in radius & Nearest is copy & Collapsed & face-mates & dist.-matched\\\midrule
+Frozen network & 0.0485 & 0.0118 & 0.53 & 31 & 37 & 4 & 1.00 & 1.11\\
+True copies averaged & 0.0459 & 0.0109 & 1.00 & 100 & 100 & 3 & -- & --\\
+Local adapter & 0.0304 & 0.0057 & 0.53 & 9 & 36 & 3 & 1.07 & 1.14\\
+Coupled adapter & 0.0288 & 0.0046 & 0.77 & 32 & 38 & 9 & 2.62 & 1.49\\
+Local + welding term & 0.0344 & 0.0062 & 0.60 & 30 & 38 & 11 & 1.11 & 1.16\\
+Coupled + welding term & 0.0328 & 0.0048 & 0.87 & 61 & 37 & 39 & 2.85 & 1.38\\
+\bottomrule
+\end{tabular}}
+\caption{Adapters on the frozen table checkpoint, scored on 128 held-out unseen meshes (means of per-mesh values). Error: median distance of the endpoint estimate to the reference. Collapsed faces: faces with two corners merged by a $0.002$ weld (7\% for the reference meshes). Selectivity by finite differences (128 targets on 8 meshes): response to the true copy relative to the copy's face-mates, and to the corner closest in distance among faces that do not contain the vertex.}\label{tab:adapter}
+\end{table}
