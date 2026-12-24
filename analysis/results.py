@@ -900,3 +900,214 @@ def load_i_resampling() -> list[Row]:
                      "mean_value": sum(second[k][raw] for k in second) / len(second),
                      "source_file": f"{FILE_I_FIRST}, {FILE_I}", "source_key": "rows"})
     return rows
+
+
+# --------------------------------------------------------------------------- experiment J
+FILE_J = "exp6_connectivity_head.json"
+FILE_J_NEAREST = "exp6_nearest_training_mesh.json"
+FILE_J_FIRST = "exp6_connectivity_head_first_run.json"
+
+J_CONDITIONS = {"interp": "last_step", "rollout": "rollout_from_0.5",
+                "rollout_consistent": "rollout_from_0.5_consistent_s0.5"}
+_J_SCORES = ("auc", "average_precision", "precision", "recall", "f1", "exact_vertices")
+_J_STATS = {"vertices_per_face": "vertices_per_face", "frac_degenerate_faces": "degenerate_faces",
+            "frac_edges_manifold": "manifold_edges", "frac_edges_boundary": "boundary_edges",
+            "frac_edges_nonmanifold": "nonmanifold_edges"}
+
+
+def _j_base(method: str) -> str:
+    return method.split("#")[0]
+
+
+def load_j_regime() -> list[Row]:
+    """Experiment J: how far the sampler ends from the reference, on training-split and on test meshes."""
+    return [
+        {
+            "condition": J_CONDITIONS[r["cond"]],
+            "meshes": r["split"],
+            "n_states": r["n_states"],
+            "copy_gap_median": r["copy_gap_med"],
+            "position_error_median": r["err_med"],
+            "source_file": FILE_J,
+            "source_key": "regime",
+        }
+        for r in load_json(FILE_J)["regime"]
+    ]
+
+
+def j_regime_lookup(condition: str, meshes: str) -> Row:
+    for r in load_j_regime():
+        if r["condition"] == condition and r["meshes"] == meshes:
+            return r
+    raise KeyError((condition, meshes))
+
+
+def load_j_test() -> list[Row]:
+    """Experiment J: welding scores on the test meshes, mean and s.d. over the head seeds.
+
+    Protocols: ``fixed`` (no tuning), ``transfer`` (radius or threshold chosen on training-split meshes),
+    ``crossfit`` (chosen on the other half of the test meshes), ``cv`` (head trained on the other test folds).
+    """
+    groups: dict[tuple, list[Row]] = {}
+    for r in load_json(FILE_J)["test"]:
+        groups.setdefault((r["cond"], r["protocol"], _j_base(r["method"])), []).append(r)
+    rows = []
+    for (cond, protocol, method), rs in groups.items():
+        row: Row = {"condition": J_CONDITIONS[cond], "protocol": protocol, "method": method, "n_heads": len(rs)}
+        scored = "f1" in rs[0]
+        row["n_states"] = rs[0]["n_states"] if scored else None
+        row["candidate_recall"] = rs[0]["candidate_recall"] if scored else None
+        for k in _J_SCORES:
+            vals = [r[k] for r in rs] if scored else []
+            row[f"{k}_mean"] = sum(vals) / len(vals) if scored else None
+            row[f"{k}_std"] = _mean_std(vals)[1] if len(vals) > 1 else None
+        for k, name in _J_STATS.items():
+            row[name] = sum(r[k] for r in rs) / len(rs)
+        row.update({"source_file": FILE_J, "source_key": "test"})
+        rows.append(row)
+    return rows
+
+
+def j_test_lookup(condition: str, protocol: str, method: str) -> Row:
+    for r in load_j_test():
+        if (r["condition"], r["protocol"], r["method"]) == (condition, protocol, method):
+            return r
+    raise KeyError((condition, protocol, method))
+
+
+def load_j_tuning() -> list[Row]:
+    """Experiment J: best mean pair F1 over the radius / threshold grid, on training-split and on test meshes.
+
+    The parameter is chosen on the same states it is scored on, so these are upper bounds for a single
+    global parameter.  Head rows are means over the head seeds.
+    """
+    groups: dict[tuple, list[Row]] = {}
+    for r in load_json(FILE_J)["tuning"]:
+        groups.setdefault((r["cond"], _j_base(r["method"])), []).append(r)
+    rows = []
+    for (cond, method), rs in groups.items():
+        n = len(rs)
+        rows.append({
+            "condition": J_CONDITIONS[cond], "method": method, "n_heads": n,
+            "best_parameter_training_split": sum(r["param_train_split"] for r in rs) / n,
+            "best_f1_training_split": sum(max(r["f1_train_split"]) for r in rs) / n,
+            "best_parameter_test": sum(r["param_test"] for r in rs) / n,
+            "best_f1_test": sum(max(r["f1_test"]) for r in rs) / n,
+            "source_file": FILE_J, "source_key": "tuning",
+        })
+    return rows
+
+
+def j_tuning_lookup(condition: str, method: str) -> Row:
+    for r in load_j_tuning():
+        if (r["condition"], r["method"]) == (condition, method):
+            return r
+    raise KeyError((condition, method))
+
+
+def load_j_paired() -> list[Row]:
+    """Experiment J: per-state comparison of pair F1 on the test meshes (168 states per condition).
+
+    Head scores are averaged over the head seeds first.  Sign test over states, ties dropped.
+    """
+    by: dict[tuple, list[list[float]]] = {}
+    for r in load_json(FILE_J)["test"]:
+        if "f1_per_state" in r:
+            by.setdefault((r["cond"], r["protocol"], _j_base(r["method"])), []).append(r["f1_per_state"])
+    mean = {k: [sum(x) / len(x) for x in zip(*v)] for k, v in by.items()}
+    pairs = ((("crossfit", "geo"), ("crossfit", "radius_tuned")), (("crossfit", "geo+feat8"), ("crossfit", "geo")),
+             (("crossfit", "geo+feat12"), ("crossfit", "geo")), (("cv", "geo"), ("crossfit", "radius_tuned")),
+             (("cv", "geo+feat8"), ("cv", "geo")), (("crossfit", "radius_tuned"), ("fixed", "radius_paper")))
+    rows = []
+    for cond in J_CONDITIONS:
+        for a, b in pairs:
+            xa, xb = mean[(cond, *a)], mean[(cond, *b)]
+            better, worse = sum(p > q for p, q in zip(xa, xb)), sum(p < q for p, q in zip(xa, xb))
+            rows.append({
+                "condition": J_CONDITIONS[cond], "method": a[1], "protocol": a[0], "baseline": b[1],
+                "baseline_protocol": b[0], "n_states": len(xa), "f1_mean": sum(xa) / len(xa),
+                "baseline_f1_mean": sum(xb) / len(xb), "n_better": better, "n_worse": worse,
+                "sign_test_p": _sign_test_p(better, worse), "source_file": FILE_J, "source_key": "test",
+            })
+    return rows
+
+
+def _j_generation(file: str) -> list[Row]:
+    groups: dict[tuple, list[Row]] = {}
+    for r in load_json(file)["gen"]:
+        groups.setdefault((r["mode"], r["s"], _j_base(r["method"])), []).append(r)
+    rows = []
+    for (mode, s, method), rs in groups.items():
+        row: Row = {"sampler": mode, "shift": s, "method": method, "n_runs": len(rs)}
+        for k, name in _J_STATS.items():
+            row[name] = sum(r[k] for r in rs) / len(rs)
+        by_seed: dict[int, list[float]] = {}
+        for r in rs:
+            by_seed.setdefault(r["seed"], []).append(r["frac_edges_manifold"])
+        row["manifold_edges_std_over_seeds"] = _mean_std([sum(v) / len(v) for v in by_seed.values()])[1]
+        row.update({"source_file": file, "source_key": "gen"})
+        rows.append(row)
+    return rows
+
+
+def load_j_generation() -> list[Row]:
+    """Experiment J: mesh statistics of generated samples per welding rule, mean over 5 seeds (and head seeds).
+
+    Radius and thresholds are the ones with the best F1 on the test-mesh states.
+    """
+    return _j_generation(FILE_J)
+
+
+def load_j_generation_training_parameters() -> list[Row]:
+    """Same samples and heads (first run of the script), radius and thresholds chosen on training-split meshes:
+    radius 0.0014, thresholds 0.7 to 0.8."""
+    return _j_generation(FILE_J_FIRST)
+
+
+def j_generation_lookup(sampler: str, method: str, training_parameters: bool = False) -> Row:
+    for r in (load_j_generation_training_parameters() if training_parameters else load_j_generation()):
+        if (r["sampler"], r["method"]) == (sampler, method):
+            return r
+    raise KeyError((sampler, method))
+
+
+def j_nearest_values() -> dict[str, list[float]]:
+    """Chamfer distance to the nearest training mesh, per set of shapes (generated runs pooled per sampler)."""
+    out: dict[str, list[float]] = {}
+    for r in load_json(FILE_J_NEAREST)["rows"]:
+        name = r["set"] if r["set"] != "generated" else f"generated_{r['mode']}"
+        out.setdefault(name, []).extend(r["chamfer"])
+    return out
+
+
+def _quantile(values: list[float], q: float) -> float:
+    v = sorted(values)
+    x = q * (len(v) - 1)
+    lo = int(x)
+    hi = min(lo + 1, len(v) - 1)
+    return v[lo] + (x - lo) * (v[hi] - v[lo])
+
+
+def load_j_nearest() -> list[Row]:
+    """Experiment J, side check: distance of each shape to its nearest training mesh.
+
+    ``frac_below_train_self_q90``: share of shapes closer to a training mesh than 90% of the training meshes are
+    to a second point sample of themselves, i.e. within sampling noise of a training mesh.
+    """
+    vals = j_nearest_values()
+    floor = _quantile(vals["train_self_resampled"], 0.9)
+    return [
+        {
+            "shapes": name, "n": len(v), "chamfer_median": _quantile(v, 0.5), "chamfer_q10": _quantile(v, 0.1),
+            "chamfer_q90": _quantile(v, 0.9), "frac_below_train_self_q90": sum(x < floor for x in v) / len(v),
+            "source_file": FILE_J_NEAREST, "source_key": "rows",
+        }
+        for name, v in vals.items()
+    ]
+
+
+def j_nearest_lookup(shapes: str) -> Row:
+    for r in load_j_nearest():
+        if r["shapes"] == shapes:
+            return r
+    raise KeyError(shapes)

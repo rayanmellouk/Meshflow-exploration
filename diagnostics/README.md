@@ -9,9 +9,11 @@ These scripts produced everything in [`results/raw`](../results/raw). They canno
 | [`exp3_consistent_shift.py`](exp3_consistent_shift.py) | experiment G: generation and integration under the three samplers |
 | [`exp4_interpretability.py`](exp4_interpretability.py) | experiment H: attention patterns, knockouts, layer readout, probes |
 | [`exp5_sampler_benchmark.py`](exp5_sampler_benchmark.py) | experiment I: step sweep with distribution metrics and welding statistics |
+| [`exp6_connectivity_head.py`](exp6_connectivity_head.py) | experiment J: a small pairwise head trained on frozen activations, used for welding |
+| [`exp6_nearest_training_mesh.py`](exp6_nearest_training_mesh.py) | experiment J, CPU: Chamfer distance of generated shapes to the nearest training mesh |
 | [`exp1_export_tables.py`](exp1_export_tables.py) | rounds the exp1 JSON files into small tables (`results/raw/dash`) |
 
-`exp1_*` are kept exactly as they were run. `exp2` to `exp5` import `exp1_copy_diagnostics.py` and reuse its mesh loading, states and metrics.
+`exp1_*` are kept exactly as they were run. `exp2` to `exp6` import `exp1_copy_diagnostics.py` and reuse its mesh loading, states and metrics.
 
 ## exp1 commands
 
@@ -164,6 +166,28 @@ python tools/exp5_sampler_benchmark.py eval                     # about 20 min, 
 - `--max_meshes` limits the number of shapes for a quick check; `--pause` inserts idle time between settings. Output: `<out>/exp5_benchmark.json` (default `output/exp5`).
 
 Results and interpretation: [notes/sampler_benchmark.md](../notes/sampler_benchmark.md).
+
+## Experiment J: `exp6_connectivity_head.py`
+
+```bash
+python tools/exp6_connectivity_head.py           # about 1 h 20 min on an RTX 4080 Laptop GPU
+python tools/exp6_nearest_training_mesh.py       # CPU, one core, a few tens of minutes; needs the soups of exp5 gen
+```
+
+It needs `exp1_copy_diagnostics.py`, `exp4_interpretability.py` (hooks) and `exp5_sampler_benchmark.py` (schedules, welding, mesh statistics) next to it in `tools/`.
+
+- States: a mesh, OT-aligned noise, the interpolant at a grid time, then the 49-update Euler sampler to its end (CFG 1, BF16). The head reads the activations of the last update and the final sample. Conditions: last update only; from t = 0.5; from t = 0.5 on the consistent grid with s = 0.5.
+- Head: for each corner and each of its `--k` (12) nearest corners of other faces, a logit that the two are copies. Inputs are 6 geometry numbers and/or the residual stream after one block projected to 64 dimensions. Variants `geo`, `feat8`, `geo+feat0`, `geo+feat4`, `geo+feat8`, `geo+feat12`, `--head_seeds` (3) seeds each, trained together for `--steps` (2000) steps of `--batch` (4) noise draws of one mesh, on 9/10 of the training meshes.
+- Welding: corners joined by a pair with mean probability above a threshold are merged transitively. Baselines are the transitive radius merge at the paper's radius and at the best radius of a grid.
+- Scores on the 56 test meshes × 3 noise draws: pair precision, recall and F1 against the reference partition (mean over states), share of reference vertices recovered exactly, pair AUC and average precision over the candidate pairs, mesh statistics. Thresholds and radius are chosen on the held-out training-split meshes (`transfer`) or on the other half of the test meshes (`crossfit`).
+- `cv` rows: heads retrained on `--folds` (4) folds of the test meshes for `--cv_steps` (800) steps, thresholds from the training folds.
+- `regime` rows: median copy distance and position error at the end of the sampler, on held-out training-split meshes and on test meshes.
+- Generation: samples from noise with the noise of exp5 (unshifted and consistent s = 0.5), welded by every rule; the fold heads are averaged.
+- `--reuse` loads `heads.pt` and the training log from an earlier run in `--out`; `--max_meshes` is for quick checks; `--pause` inserts idle time between phases. Output: `<out>/exp6_connectivity_head.json` (default `output/exp6`).
+
+`exp6_nearest_training_mesh.py` samples 2048 surface points per shape and reports the Chamfer distance (mean of the two directed mean distances) to the nearest training mesh, for generated shapes, test meshes, and training meshes leave-one-out, plus each training mesh against a second sample of itself as the noise floor.
+
+Results and interpretation: [notes/connectivity_head.md](../notes/connectivity_head.md).
 
 ## Export script
 

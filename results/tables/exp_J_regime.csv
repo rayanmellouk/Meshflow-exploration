@@ -1,0 +1,7 @@
+condition,meshes,n_states,copy_gap_median,position_error_median,source_file,source_key
+last_step,train_split_heldout,100,0.0007166342108394019,0.0006135581966373138,exp6_connectivity_head.json,regime
+last_step,test,168,0.005089245133040961,0.008883102881511496,exp6_connectivity_head.json,regime
+rollout_from_0.5,train_split_heldout,100,0.0011364046722883358,0.001227977653616108,exp6_connectivity_head.json,regime
+rollout_from_0.5,test,168,0.02771319204822205,0.06840003685266267,exp6_connectivity_head.json,regime
+rollout_from_0.5_consistent_s0.5,train_split_heldout,100,0.0010075336683075876,0.0011479305499233305,exp6_connectivity_head.json,regime
+rollout_from_0.5_consistent_s0.5,test,168,0.02694890247255985,0.06677951201951753,exp6_connectivity_head.json,regime

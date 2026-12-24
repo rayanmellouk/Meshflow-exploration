@@ -1,0 +1,118 @@
+[INFO] DO NOT USE POSITIONAL ENCODING
+449 train / 50 validation / 56 test meshes, 768 channels
+[regime] interp train_split_heldout: median copy gap=0.00072 median error=0.00061
+[regime] interp test: median copy gap=0.00509 median error=0.00888
+[test] interp  transfer   radius_tuned: AUC=0.666 AP=0.529 P=0.717 R=0.055 F1=0.054 exact=0.008 manifold=0.011 params=[0.001]
+[test] interp  crossfit   radius_tuned: AUC=0.666 AP=0.529 P=0.452 R=0.729 F1=0.448 exact=0.168 manifold=0.353 params=[0.004, 0.00566]
+[test] interp  transfer          geo#0: AUC=0.744 AP=0.651 P=0.701 R=0.261 F1=0.344 exact=0.056 manifold=0.089 params=[0.8]
+[test] interp  crossfit          geo#0: AUC=0.744 AP=0.651 P=0.502 R=0.728 F1=0.525 exact=0.220 manifold=0.394 params=[0.5, 0.6]
+[test] interp  transfer        feat8#0: AUC=0.701 AP=0.646 P=0.385 R=0.562 F1=0.389 exact=0.102 manifold=0.243 params=[0.8]
+[test] interp  crossfit        feat8#0: AUC=0.701 AP=0.646 P=0.385 R=0.562 F1=0.389 exact=0.102 manifold=0.243 params=[0.8]
+[test] interp  transfer    geo+feat0#0: AUC=0.754 AP=0.664 P=0.720 R=0.224 F1=0.303 exact=0.057 manifold=0.073 params=[0.8]
+[test] interp  crossfit    geo+feat0#0: AUC=0.754 AP=0.664 P=0.497 R=0.712 F1=0.529 exact=0.237 manifold=0.383 params=[0.5]
+[test] interp  transfer    geo+feat4#0: AUC=0.763 AP=0.700 P=0.734 R=0.359 F1=0.447 exact=0.126 manifold=0.147 params=[0.7]
+[test] interp  crossfit    geo+feat4#0: AUC=0.763 AP=0.700 P=0.544 R=0.656 F1=0.545 exact=0.231 manifold=0.347 params=[0.4, 0.5]
+[test] interp  transfer    geo+feat8#0: AUC=0.772 AP=0.716 P=0.718 R=0.384 F1=0.467 exact=0.152 manifold=0.168 params=[0.7]
+[test] interp  crossfit    geo+feat8#0: AUC=0.772 AP=0.716 P=0.551 R=0.652 F1=0.554 exact=0.244 manifold=0.352 params=[0.4, 0.5]
+[test] interp  transfer   geo+feat12#0: AUC=0.785 AP=0.718 P=0.597 R=0.573 F1=0.545 exact=0.220 manifold=0.283 params=[0.7]
+[test] interp  crossfit   geo+feat12#0: AUC=0.785 AP=0.718 P=0.559 R=0.631 F1=0.540 exact=0.236 manifold=0.331 params=[0.6, 0.7]
+[test] interp     fixed   radius_paper: AUC=0.666 AP=0.529 P=0.327 R=0.941 F1=0.424 exact=0.271 manifold=0.660 params=[0.00789]
+[regime] rollout train_split_heldout: median copy gap=0.00114 median error=0.00123
+[regime] rollout test: median copy gap=0.02771 median error=0.06840
+[test] rollout  transfer   radius_tuned: AUC=0.608 AP=0.215 P=0.206 R=0.109 F1=0.062 exact=0.007 manifold=0.063 params=[0.00141]
+[test] rollout  crossfit   radius_tuned: AUC=0.608 AP=0.215 P=0.114 R=0.393 F1=0.146 exact=0.015 manifold=0.357 params=[0.008]
+[test] rollout  transfer          geo#0: AUC=0.630 AP=0.257 P=0.230 R=0.113 F1=0.114 exact=0.013 manifold=0.104 params=[0.8]
+[test] rollout  crossfit          geo#0: AUC=0.630 AP=0.257 P=0.138 R=0.309 F1=0.159 exact=0.017 manifold=0.334 params=[0.4]
+[test] rollout  transfer        feat8#0: AUC=0.629 AP=0.246 P=0.182 R=0.238 F1=0.171 exact=0.016 manifold=0.235 params=[0.8]
+[test] rollout  crossfit        feat8#0: AUC=0.629 AP=0.246 P=0.182 R=0.238 F1=0.171 exact=0.016 manifold=0.235 params=[0.8]
+[test] rollout  transfer    geo+feat0#0: AUC=0.636 AP=0.268 P=0.251 R=0.106 F1=0.107 exact=0.015 manifold=0.095 params=[0.8]
+[test] rollout  crossfit    geo+feat0#0: AUC=0.636 AP=0.268 P=0.133 R=0.325 F1=0.162 exact=0.017 manifold=0.352 params=[0.3]
+[test] rollout  transfer    geo+feat4#0: AUC=0.639 AP=0.284 P=0.286 R=0.091 F1=0.114 exact=0.016 manifold=0.092 params=[0.8]
+[test] rollout  crossfit    geo+feat4#0: AUC=0.639 AP=0.284 P=0.152 R=0.300 F1=0.153 exact=0.016 manifold=0.302 params=[0.1, 0.4]
+[test] rollout  transfer    geo+feat8#0: AUC=0.644 AP=0.288 P=0.287 R=0.100 F1=0.124 exact=0.017 manifold=0.109 params=[0.8]
+[test] rollout  crossfit    geo+feat8#0: AUC=0.644 AP=0.288 P=0.186 R=0.199 F1=0.164 exact=0.018 manifold=0.236 params=[0.4]
+[test] rollout  transfer   geo+feat12#0: AUC=0.642 AP=0.283 P=0.271 R=0.101 F1=0.126 exact=0.017 manifold=0.107 params=[0.8]
+[test] rollout  crossfit   geo+feat12#0: AUC=0.642 AP=0.283 P=0.167 R=0.229 F1=0.172 exact=0.018 manifold=0.255 params=[0.4]
+[test] rollout     fixed   radius_paper: AUC=0.608 AP=0.215 P=0.115 R=0.388 F1=0.146 exact=0.015 manifold=0.354 params=[0.00789]
+[regime] rollout_consistent train_split_heldout: median copy gap=0.00101 median error=0.00115
+[regime] rollout_consistent test: median copy gap=0.02695 median error=0.06678
+[test] rollout_consistent  transfer   radius_tuned: AUC=0.609 AP=0.221 P=0.230 R=0.111 F1=0.064 exact=0.008 manifold=0.069 params=[0.00141]
+[test] rollout_consistent  crossfit   radius_tuned: AUC=0.609 AP=0.221 P=0.133 R=0.343 F1=0.143 exact=0.015 manifold=0.307 params=[0.00566, 0.008]
+[test] rollout_consistent  transfer          geo#0: AUC=0.631 AP=0.265 P=0.237 R=0.115 F1=0.116 exact=0.013 manifold=0.102 params=[0.8]
+[test] rollout_consistent  crossfit          geo#0: AUC=0.631 AP=0.265 P=0.144 R=0.309 F1=0.164 exact=0.017 manifold=0.320 params=[0.4]
+[test] rollout_consistent  transfer        feat8#0: AUC=0.632 AP=0.256 P=0.185 R=0.250 F1=0.173 exact=0.016 manifold=0.215 params=[0.8]
+[test] rollout_consistent  crossfit        feat8#0: AUC=0.632 AP=0.256 P=0.185 R=0.250 F1=0.173 exact=0.016 manifold=0.215 params=[0.8]
+[test] rollout_consistent  transfer    geo+feat0#0: AUC=0.637 AP=0.276 P=0.257 R=0.112 F1=0.112 exact=0.016 manifold=0.101 params=[0.8]
+[test] rollout_consistent  crossfit    geo+feat0#0: AUC=0.637 AP=0.276 P=0.135 R=0.338 F1=0.166 exact=0.017 manifold=0.349 params=[0.3]
+[test] rollout_consistent  transfer    geo+feat4#0: AUC=0.640 AP=0.293 P=0.297 R=0.093 F1=0.117 exact=0.016 manifold=0.092 params=[0.8]
+[test] rollout_consistent  crossfit    geo+feat4#0: AUC=0.640 AP=0.293 P=0.140 R=0.318 F1=0.161 exact=0.017 manifold=0.327 params=[0.2]
+[test] rollout_consistent  transfer    geo+feat8#0: AUC=0.645 AP=0.297 P=0.299 R=0.102 F1=0.127 exact=0.017 manifold=0.107 params=[0.8]
+[test] rollout_consistent  crossfit    geo+feat8#0: AUC=0.645 AP=0.297 P=0.174 R=0.229 F1=0.164 exact=0.018 manifold=0.255 params=[0.3, 0.4]
+[test] rollout_consistent  transfer   geo+feat12#0: AUC=0.643 AP=0.290 P=0.252 R=0.127 F1=0.149 exact=0.019 manifold=0.135 params=[0.7]
+[test] rollout_consistent  crossfit   geo+feat12#0: AUC=0.643 AP=0.290 P=0.171 R=0.231 F1=0.175 exact=0.018 manifold=0.253 params=[0.4]
+[test] rollout_consistent     fixed   radius_paper: AUC=0.609 AP=0.221 P=0.119 R=0.393 F1=0.149 exact=0.015 manifold=0.343 params=[0.00789]
+[train fold 0] step     1     1s  geo=0.7246  feat8=0.7205  geo+feat0=0.6950  geo+feat4=0.6967  geo+feat8=0.6933  geo+feat12=0.6998
+[train fold 0] step   100    73s  geo=0.6117  feat8=0.6173  geo+feat0=0.6287  geo+feat4=0.6212  geo+feat8=0.6110  geo+feat12=0.6307
+[train fold 0] step   200   133s  geo=0.5782  feat8=0.5698  geo+feat0=0.5921  geo+feat4=0.5647  geo+feat8=0.5629  geo+feat12=0.5949
+[train fold 0] step   300   195s  geo=0.5754  feat8=0.5539  geo+feat0=0.5821  geo+feat4=0.5422  geo+feat8=0.5396  geo+feat12=0.5666
+[train fold 0] step   400   260s  geo=0.5459  feat8=0.5161  geo+feat0=0.5445  geo+feat4=0.4984  geo+feat8=0.4989  geo+feat12=0.5078
+[train fold 0] step   500   329s  geo=0.5496  feat8=0.4987  geo+feat0=0.5463  geo+feat4=0.4801  geo+feat8=0.4771  geo+feat12=0.4948
+[train fold 0] step   600   395s  geo=0.5666  feat8=0.4950  geo+feat0=0.5558  geo+feat4=0.4807  geo+feat8=0.4750  geo+feat12=0.4944
+[train fold 0] step   700   464s  geo=0.5542  feat8=0.4653  geo+feat0=0.5388  geo+feat4=0.4502  geo+feat8=0.4451  geo+feat12=0.4580
+[train fold 0] step   800   525s  geo=0.5537  feat8=0.4748  geo+feat0=0.5436  geo+feat4=0.4620  geo+feat8=0.4530  geo+feat12=0.4653
+[train fold 1] step     1     0s  geo=0.7088  feat8=0.7061  geo+feat0=0.6931  geo+feat4=0.6935  geo+feat8=0.6937  geo+feat12=0.6947
+[train fold 1] step   100    71s  geo=0.6253  feat8=0.6412  geo+feat0=0.6391  geo+feat4=0.6355  geo+feat8=0.6353  geo+feat12=0.6388
+[train fold 1] step   200   136s  geo=0.5667  feat8=0.5789  geo+feat0=0.5770  geo+feat4=0.5629  geo+feat8=0.5683  geo+feat12=0.5837
+[train fold 1] step   300   205s  geo=0.5581  feat8=0.5523  geo+feat0=0.5700  geo+feat4=0.5352  geo+feat8=0.5330  geo+feat12=0.5500
+[train fold 1] step   400   270s  geo=0.5513  feat8=0.5182  geo+feat0=0.5541  geo+feat4=0.5014  geo+feat8=0.4981  geo+feat12=0.5230
+[train fold 1] step   500   343s  geo=0.5499  feat8=0.4997  geo+feat0=0.5522  geo+feat4=0.4851  geo+feat8=0.4794  geo+feat12=0.5078
+[train fold 1] step   600   421s  geo=0.5343  feat8=0.4779  geo+feat0=0.5253  geo+feat4=0.4665  geo+feat8=0.4574  geo+feat12=0.4822
+[train fold 1] step   700   491s  geo=0.5402  feat8=0.4739  geo+feat0=0.5274  geo+feat4=0.4576  geo+feat8=0.4500  geo+feat12=0.4786
+[train fold 1] step   800   553s  geo=0.5647  feat8=0.5013  geo+feat0=0.5487  geo+feat4=0.4788  geo+feat8=0.4700  geo+feat12=0.5008
+[train fold 2] step     1     1s  geo=0.7049  feat8=0.7039  geo+feat0=0.6937  geo+feat4=0.6940  geo+feat8=0.6931  geo+feat12=0.6948
+[train fold 2] step   100    55s  geo=0.6106  feat8=0.6191  geo+feat0=0.6194  geo+feat4=0.6191  geo+feat8=0.6137  geo+feat12=0.6180
+[train fold 2] step   200   104s  geo=0.5737  feat8=0.5572  geo+feat0=0.5824  geo+feat4=0.5526  geo+feat8=0.5485  geo+feat12=0.5742
+[train fold 2] step   300   156s  geo=0.5541  feat8=0.5287  geo+feat0=0.5602  geo+feat4=0.5264  geo+feat8=0.5284  geo+feat12=0.5335
+[train fold 2] step   400   217s  geo=0.5424  feat8=0.5200  geo+feat0=0.5389  geo+feat4=0.5031  geo+feat8=0.5051  geo+feat12=0.5201
+[train fold 2] step   500   276s  geo=0.5462  feat8=0.5034  geo+feat0=0.5338  geo+feat4=0.4856  geo+feat8=0.4823  geo+feat12=0.4971
+[train fold 2] step   600   332s  geo=0.5588  feat8=0.4847  geo+feat0=0.5483  geo+feat4=0.4697  geo+feat8=0.4664  geo+feat12=0.4834
+[train fold 2] step   700   390s  geo=0.5528  feat8=0.4808  geo+feat0=0.5337  geo+feat4=0.4660  geo+feat8=0.4620  geo+feat12=0.4793
+[train fold 2] step   800   447s  geo=0.5669  feat8=0.4935  geo+feat0=0.5477  geo+feat4=0.4818  geo+feat8=0.4765  geo+feat12=0.4888
+[train fold 3] step     1     1s  geo=0.6969  feat8=0.6876  geo+feat0=0.6907  geo+feat4=0.6902  geo+feat8=0.6913  geo+feat12=0.6909
+[train fold 3] step   100    62s  geo=0.6129  feat8=0.6137  geo+feat0=0.6287  geo+feat4=0.6194  geo+feat8=0.6056  geo+feat12=0.6283
+[train fold 3] step   200   112s  geo=0.5687  feat8=0.5540  geo+feat0=0.5784  geo+feat4=0.5434  geo+feat8=0.5436  geo+feat12=0.5598
+[train fold 3] step   300   172s  geo=0.5695  feat8=0.5362  geo+feat0=0.5664  geo+feat4=0.5164  geo+feat8=0.5196  geo+feat12=0.5418
+[train fold 3] step   400   234s  geo=0.5502  feat8=0.5097  geo+feat0=0.5500  geo+feat4=0.4879  geo+feat8=0.4874  geo+feat12=0.5052
+[train fold 3] step   500   292s  geo=0.5684  feat8=0.5103  geo+feat0=0.5551  geo+feat4=0.4828  geo+feat8=0.4845  geo+feat12=0.5026
+[train fold 3] step   600   341s  geo=0.5649  feat8=0.4848  geo+feat0=0.5381  geo+feat4=0.4569  geo+feat8=0.4562  geo+feat12=0.4737
+[train fold 3] step   700   396s  geo=0.5685  feat8=0.4659  geo+feat0=0.5397  geo+feat4=0.4490  geo+feat8=0.4439  geo+feat12=0.4596
+[train fold 3] step   800   447s  geo=0.5555  feat8=0.4707  geo+feat0=0.5364  geo+feat4=0.4528  geo+feat8=0.4461  geo+feat12=0.4669
+[test] interp        cv            geo: AUC=0.778 AP=0.688 P=0.556 R=0.665 F1=0.576 exact=0.278 manifold=0.419 params=[0.4, 0.5]
+[test] interp        cv          feat8: AUC=0.671 AP=0.590 P=0.421 R=0.451 F1=0.335 exact=0.094 manifold=0.204 params=[0.5, 0.6]
+[test] interp        cv      geo+feat0: AUC=0.772 AP=0.682 P=0.426 R=0.726 F1=0.464 exact=0.265 manifold=0.430 params=[0.5]
+[test] interp        cv      geo+feat4: AUC=0.773 AP=0.710 P=0.514 R=0.592 F1=0.475 exact=0.200 manifold=0.334 params=[0.5, 0.6]
+[test] interp        cv      geo+feat8: AUC=0.735 AP=0.661 P=0.514 R=0.516 F1=0.415 exact=0.158 manifold=0.258 params=[0.6]
+[test] interp        cv     geo+feat12: AUC=0.731 AP=0.656 P=0.542 R=0.544 F1=0.424 exact=0.171 manifold=0.303 params=[0.6]
+[test] rollout        cv            geo: AUC=0.615 AP=0.228 P=0.150 R=0.309 F1=0.172 exact=0.017 manifold=0.311 params=[0.4, 0.5]
+[test] rollout        cv          feat8: AUC=0.627 AP=0.230 P=0.174 R=0.233 F1=0.159 exact=0.008 manifold=0.160 params=[0.4]
+[test] rollout        cv      geo+feat0: AUC=0.609 AP=0.220 P=0.133 R=0.315 F1=0.158 exact=0.011 manifold=0.224 params=[0.4, 0.5]
+[test] rollout        cv      geo+feat4: AUC=0.648 AP=0.263 P=0.153 R=0.281 F1=0.173 exact=0.011 manifold=0.223 params=[0.4]
+[test] rollout        cv      geo+feat8: AUC=0.650 AP=0.260 P=0.183 R=0.229 F1=0.172 exact=0.013 manifold=0.187 params=[0.4]
+[test] rollout        cv     geo+feat12: AUC=0.625 AP=0.243 P=0.168 R=0.301 F1=0.174 exact=0.012 manifold=0.195 params=[0.3]
+[test] rollout_consistent        cv            geo: AUC=0.617 AP=0.233 P=0.153 R=0.312 F1=0.175 exact=0.017 manifold=0.298 params=[0.4, 0.5]
+[test] rollout_consistent        cv          feat8: AUC=0.634 AP=0.239 P=0.189 R=0.228 F1=0.161 exact=0.008 manifold=0.129 params=[0.4]
+[test] rollout_consistent        cv      geo+feat0: AUC=0.605 AP=0.219 P=0.134 R=0.315 F1=0.151 exact=0.009 manifold=0.155 params=[0.4]
+[test] rollout_consistent        cv      geo+feat4: AUC=0.653 AP=0.273 P=0.165 R=0.271 F1=0.177 exact=0.010 manifold=0.183 params=[0.4]
+[test] rollout_consistent        cv      geo+feat8: AUC=0.656 AP=0.270 P=0.194 R=0.229 F1=0.177 exact=0.012 manifold=0.164 params=[0.4]
+[test] rollout_consistent        cv     geo+feat12: AUC=0.633 AP=0.254 P=0.166 R=0.330 F1=0.178 exact=0.012 manifold=0.203 params=[0.3]
+[gen] none s=1 seed 0 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.757  radius_tuned=0.757  radius_0.002=0.559  geo#0=0.759  feat8#0=0.435  geo+feat0#0=0.761  geo+feat4#0=0.770  geo+feat8#0=0.725  geo+feat12#0=0.721  cv:geo=0.722  cv:feat8=0.260  cv:geo+feat0=0.530  cv:geo+feat4=0.488  cv:geo+feat8=0.461  cv:geo+feat12=0.451
+[gen] none s=1 seed 1 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.745  radius_tuned=0.744  radius_0.002=0.504  geo#0=0.736  feat8#0=0.406  geo+feat0#0=0.748  geo+feat4#0=0.754  geo+feat8#0=0.692  geo+feat12#0=0.693  cv:geo=0.690  cv:feat8=0.214  cv:geo+feat0=0.499  cv:geo+feat4=0.457  cv:geo+feat8=0.409  cv:geo+feat12=0.380
+[gen] none s=1 seed 2 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.757  radius_tuned=0.757  radius_0.002=0.518  geo#0=0.729  feat8#0=0.380  geo+feat0#0=0.750  geo+feat4#0=0.757  geo+feat8#0=0.671  geo+feat12#0=0.675  cv:geo=0.679  cv:feat8=0.213  cv:geo+feat0=0.534  cv:geo+feat4=0.452  cv:geo+feat8=0.388  cv:geo+feat12=0.372
+[gen] none s=1 seed 3 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.723  radius_tuned=0.722  radius_0.002=0.457  geo#0=0.720  feat8#0=0.435  geo+feat0#0=0.732  geo+feat4#0=0.735  geo+feat8#0=0.685  geo+feat12#0=0.683  cv:geo=0.699  cv:feat8=0.224  cv:geo+feat0=0.493  cv:geo+feat4=0.484  cv:geo+feat8=0.435  cv:geo+feat12=0.399
+[gen] none s=1 seed 4 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.750  radius_tuned=0.751  radius_0.002=0.501  geo#0=0.738  feat8#0=0.397  geo+feat0#0=0.746  geo+feat4#0=0.752  geo+feat8#0=0.702  geo+feat12#0=0.699  cv:geo=0.715  cv:feat8=0.238  cv:geo+feat0=0.523  cv:geo+feat4=0.495  cv:geo+feat8=0.439  cv:geo+feat12=0.417
+[gen] consistent s=0.5 seed 0 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.765  radius_tuned=0.765  radius_0.002=0.625  geo#0=0.762  feat8#0=0.415  geo+feat0#0=0.768  geo+feat4#0=0.776  geo+feat8#0=0.728  geo+feat12#0=0.728  cv:geo=0.713  cv:feat8=0.210  cv:geo+feat0=0.379  cv:geo+feat4=0.464  cv:geo+feat8=0.453  cv:geo+feat12=0.496
+[gen] consistent s=0.5 seed 1 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.748  radius_tuned=0.749  radius_0.002=0.553  geo#0=0.732  feat8#0=0.398  geo+feat0#0=0.751  geo+feat4#0=0.755  geo+feat8#0=0.699  geo+feat12#0=0.698  cv:geo=0.694  cv:feat8=0.175  cv:geo+feat0=0.340  cv:geo+feat4=0.425  cv:geo+feat8=0.395  cv:geo+feat12=0.442
+[gen] consistent s=0.5 seed 2 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.746  radius_tuned=0.746  radius_0.002=0.563  geo#0=0.721  feat8#0=0.370  geo+feat0#0=0.750  geo+feat4#0=0.762  geo+feat8#0=0.674  geo+feat12#0=0.679  cv:geo=0.667  cv:feat8=0.177  cv:geo+feat0=0.372  cv:geo+feat4=0.416  cv:geo+feat8=0.382  cv:geo+feat12=0.426
+[gen] consistent s=0.5 seed 3 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.735  radius_tuned=0.735  radius_0.002=0.571  geo#0=0.735  feat8#0=0.440  geo+feat0#0=0.747  geo+feat4#0=0.754  geo+feat8#0=0.716  geo+feat12#0=0.709  cv:geo=0.705  cv:feat8=0.187  cv:geo+feat0=0.347  cv:geo+feat4=0.478  cv:geo+feat8=0.445  cv:geo+feat12=0.460
+[gen] consistent s=0.5 seed 4 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.769  radius_tuned=0.770  radius_0.002=0.580  geo#0=0.753  feat8#0=0.385  geo+feat0#0=0.767  geo+feat4#0=0.772  geo+feat8#0=0.722  geo+feat12#0=0.719  cv:geo=0.716  cv:feat8=0.200  cv:geo+feat0=0.383  cv:geo+feat4=0.468  cv:geo+feat8=0.434  cv:geo+feat12=0.462
+done in 3728s

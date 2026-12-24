@@ -40,3 +40,22 @@ def test_interpretability():
     assert K(0.5, "all")["gap_closed_fraction"] < 0.4
     auc = results.h_probe_copy_lookup(0.5, "nearest_in_endpoint_estimate", "residual_stream_probe", 12)
     assert 0.6 < auc < 0.7
+
+
+def test_connectivity_head():
+    R, T = results.j_regime_lookup, results.j_test_lookup
+    # the frozen model closes copy gaps far better on meshes of its training split
+    train = R("rollout_from_0.5", "train_split_heldout")["copy_gap_median"]
+    test = R("rollout_from_0.5", "test")["copy_gap_median"]
+    assert train == pytest.approx(0.0011, abs=1e-4) and test == pytest.approx(0.0277, abs=1e-4)
+    assert T("last_step", "crossfit", "radius_tuned")["f1_mean"] == pytest.approx(0.448, abs=1e-3)
+    assert T("last_step", "crossfit", "geo")["f1_mean"] == pytest.approx(0.503, abs=1e-3)
+    assert T("last_step", "crossfit", "geo+feat8")["f1_mean"] == pytest.approx(0.546, abs=1e-3)
+    assert T("last_step", "transfer", "radius_tuned")["f1_mean"] < 0.06
+    for cond in ("rollout_from_0.5", "rollout_from_0.5_consistent_s0.5"):
+        assert max(r["f1_mean"] for r in results.load_j_test() if r["condition"] == cond and r["f1_mean"]) < 0.18
+    N = results.j_nearest_lookup
+    assert N("generated_none")["frac_below_train_self_q90"] == pytest.approx(0.854, abs=1e-3)
+    assert N("test")["frac_below_train_self_q90"] == pytest.approx(0.304, abs=1e-3)
+    G = results.j_generation_lookup
+    assert G("none", "geo")["degenerate_faces"] < G("none", "radius_paper")["degenerate_faces"]

@@ -2,7 +2,7 @@
 
 [MeshFlow](https://arxiv.org/abs/2606.23489) (Sun et al., SIGGRAPH 2026) generates meshes as triangle soups with flow matching: every face carries its own three corners, and the faces only become a mesh if corners that should be the same vertex end up at the same place. Nothing in the architecture ties those copies together, so I wanted to understand how the pretrained model gets them to meet, and what breaks when it does not.
 
-This repo is what came out of that: a reading of the paper and public code, a set of experiments on the released ShapeNet `bench` checkpoint, and a few pieces of maths that explain what the experiments show. I did not train anything. All of it runs on one laptop GPU.
+This repo is what came out of that: a reading of the paper and public code, a set of experiments on the released ShapeNet `bench` checkpoint, and a few pieces of maths that explain what the experiments show. The model is never retrained; the only things I fit are linear probes and one small head on frozen features. All of it runs on one laptop GPU.
 
 Distances below are fractions of the bounding box. "Threshold" means 0.0079, the paper's merge radius (0.015 in a 1.9-wide box).
 
@@ -46,6 +46,14 @@ With Gaussian noise the expected phase coherence of octave k is exp(−½·(2ᵏ
 
 ![Zeroing Fourier octaves in the released model](figures/fourier_ablation.png)
 
+### The model reproduces its training meshes, and a trained welding head adds little
+
+I trained a small pairwise head (85k parameters) on the frozen network to predict which nearby corners are copies of one vertex, and used it to weld in place of a radius. On unseen meshes it beats the best radius modestly (pair F1 0.45 → 0.50 to 0.55 after one last sampler step), and most of that comes from distances and local scale: the network's features add about 0.04. When the model itself leaves copies far apart, no welding rule recovers the connectivity (F1 below 0.18).
+
+The more useful result was a side effect. Starting from a half-noised mesh, the sampler ends with copies 0.0011 apart on training meshes and 0.028 apart on test meshes, 24 times further. And 85% of the samples generated from noise are as close to some training mesh as that mesh is to a re-sampling of its own surface (30% for test meshes). So this checkpoint, trained on 499 benches, mostly reproduces them. The experiments above that use noised test meshes describe the model away from its training set, which is not where generation happens; I have not rerun them on training meshes.
+
+![Train/test gap, distance to the nearest training mesh, welding scores](figures/connectivity_head.png)
+
 ## Where things are
 
 | | |
@@ -57,6 +65,7 @@ With Gaussian noise the expected phase coherence of octave k is exp(−½·(2ᵏ
 | [notes/time_shift.md](notes/time_shift.md) | the shift in the public code, the Euler residual, the consistent grid (G) |
 | [notes/interpretability.md](notes/interpretability.md) | attention patterns, knockouts, probes (H) |
 | [notes/sampler_benchmark.md](notes/sampler_benchmark.md) | the 210-run benchmark with distribution metrics and welding statistics (I) |
+| [notes/connectivity_head.md](notes/connectivity_head.md) | a trained welding head on frozen features, the train/test gap and nearest training meshes (J) |
 | [notes/paper_vs_code.md](notes/paper_vs_code.md) | where the public code differs from the paper, with pointers into upstream |
 | [notes/ideas.md](notes/ideas.md) | things I would try next |
 | [notes/reproduce.md](notes/reproduce.md) | how to rerun everything |
@@ -80,6 +89,7 @@ python -m pytest -q
 - Corner proximity is a precondition for welding, not mesh quality. The welding statistics use a simple transitive radius merge, not the paper's post-processing, which relies on a denoiser that is not released.
 - The step saving from the consistent grid depends on the tolerance: 24 steps match 49 plain ones for welds up to 0.002 at guidance scale 1, not at 0.004, and the gain is smaller at guidance scale 2.
 - The octave ablation and the attention knockouts are done on weights that were never trained that way, and the probes are linear. They describe what this checkpoint relies on, not what a retrained model would do.
+- The checkpoint is close to memorising its 499 training meshes (see the last finding). Experiments A to E and H use noised test meshes, where the model behaves differently from generation. They are valid as measurements on unseen shapes; I would not assume they hold on training meshes.
 - The architectural ideas in [notes/ideas.md](notes/ideas.md) are untested.
 
 ## Credits

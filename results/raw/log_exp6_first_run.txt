@@ -1,0 +1,64 @@
+[INFO] DO NOT USE POSITIONAL ENCODING
+449 train / 50 validation / 56 test meshes, 768 channels
+[train] step     1     2s  geo=0.6942  feat8=0.6942  geo+feat0=0.6963  geo+feat4=0.6952  geo+feat8=0.6960  geo+feat12=0.6957
+[train] step   100    63s  geo=0.4858  feat8=0.6477  geo+feat0=0.6250  geo+feat4=0.5874  geo+feat8=0.5607  geo+feat12=0.5811
+[train] step   200   138s  geo=0.3389  feat8=0.5368  geo+feat0=0.4592  geo+feat4=0.3710  geo+feat8=0.3620  geo+feat12=0.3816
+[train] step   300   204s  geo=0.3282  feat8=0.4832  geo+feat0=0.3966  geo+feat4=0.3169  geo+feat8=0.3067  geo+feat12=0.3235
+[train] step   400   263s  geo=0.2432  feat8=0.4178  geo+feat0=0.3072  geo+feat4=0.2452  geo+feat8=0.2256  geo+feat12=0.2455
+[train] step   500   328s  geo=0.2827  feat8=0.4139  geo+feat0=0.3148  geo+feat4=0.2461  geo+feat8=0.2270  geo+feat12=0.2504
+[train] step   600   390s  geo=0.2863  feat8=0.4038  geo+feat0=0.3124  geo+feat4=0.2435  geo+feat8=0.2337  geo+feat12=0.2467
+[train] step   700   453s  geo=0.2802  feat8=0.3722  geo+feat0=0.3048  geo+feat4=0.2259  geo+feat8=0.2089  geo+feat12=0.2243
+[train] step   800   518s  geo=0.2995  feat8=0.4051  geo+feat0=0.3235  geo+feat4=0.2671  geo+feat8=0.2601  geo+feat12=0.2686
+[train] step   900   581s  geo=0.2663  feat8=0.3774  geo+feat0=0.2849  geo+feat4=0.2254  geo+feat8=0.2127  geo+feat12=0.2171
+[train] step  1000   645s  geo=0.2842  feat8=0.3637  geo+feat0=0.2997  geo+feat4=0.2321  geo+feat8=0.2148  geo+feat12=0.2275
+[train] step  1100   700s  geo=0.2301  feat8=0.3150  geo+feat0=0.2396  geo+feat4=0.1856  geo+feat8=0.1772  geo+feat12=0.1836
+[train] step  1200   760s  geo=0.2416  feat8=0.3327  geo+feat0=0.2537  geo+feat4=0.1902  geo+feat8=0.1801  geo+feat12=0.1890
+[train] step  1300   821s  geo=0.2541  feat8=0.3314  geo+feat0=0.2683  geo+feat4=0.1995  geo+feat8=0.1860  geo+feat12=0.1932
+[train] step  1400   882s  geo=0.2470  feat8=0.3277  geo+feat0=0.2572  geo+feat4=0.2006  geo+feat8=0.1904  geo+feat12=0.1971
+[train] step  1500   951s  geo=0.3038  feat8=0.3455  geo+feat0=0.3140  geo+feat4=0.2248  geo+feat8=0.2129  geo+feat12=0.2193
+[train] step  1600  1011s  geo=0.2385  feat8=0.3019  geo+feat0=0.2520  geo+feat4=0.1848  geo+feat8=0.1768  geo+feat12=0.1819
+[train] step  1700  1077s  geo=0.2628  feat8=0.3269  geo+feat0=0.2737  geo+feat4=0.2041  geo+feat8=0.1956  geo+feat12=0.2019
+[train] step  1800  1135s  geo=0.2579  feat8=0.3351  geo+feat0=0.2680  geo+feat4=0.2057  geo+feat8=0.1981  geo+feat12=0.2065
+[train] step  1900  1191s  geo=0.2561  feat8=0.3191  geo+feat0=0.2639  geo+feat4=0.2033  geo+feat8=0.1934  geo+feat12=0.2018
+[train] step  2000  1259s  geo=0.2593  feat8=0.3172  geo+feat0=0.2696  geo+feat4=0.1975  geo+feat8=0.1862  geo+feat12=0.1948
+[val] interp: radius=0.00100 (F1 0.813)  geo: tau=0.8 F1=0.844  feat8: tau=0.8 F1=0.673  geo+feat0: tau=0.8 F1=0.849  geo+feat4: tau=0.7 F1=0.845  geo+feat8: tau=0.7 F1=0.851  geo+feat12: tau=0.7 F1=0.851
+[test] interp reference: manifold edges=0.943
+[test] interp   radius_paper: AUC=0.666 AP=0.529 P=0.327 R=0.941 F1=0.424 exact=0.271 manifold=0.660
+[test] interp   radius_tuned: AUC=0.666 AP=0.529 P=0.717 R=0.055 F1=0.054 exact=0.008 manifold=0.011
+[test] interp          geo#0: AUC=0.744 AP=0.651 P=0.701 R=0.261 F1=0.344 exact=0.056 manifold=0.089
+[test] interp        feat8#0: AUC=0.701 AP=0.646 P=0.385 R=0.562 F1=0.389 exact=0.102 manifold=0.243
+[test] interp    geo+feat0#0: AUC=0.754 AP=0.664 P=0.720 R=0.224 F1=0.303 exact=0.057 manifold=0.073
+[test] interp    geo+feat4#0: AUC=0.763 AP=0.700 P=0.734 R=0.359 F1=0.447 exact=0.126 manifold=0.147
+[test] interp    geo+feat8#0: AUC=0.772 AP=0.716 P=0.718 R=0.384 F1=0.467 exact=0.152 manifold=0.168
+[test] interp   geo+feat12#0: AUC=0.785 AP=0.718 P=0.597 R=0.573 F1=0.545 exact=0.220 manifold=0.283
+[val] rollout: radius=0.00141 (F1 0.666)  geo: tau=0.8 F1=0.705  feat8: tau=0.8 F1=0.593  geo+feat0: tau=0.8 F1=0.702  geo+feat4: tau=0.8 F1=0.706  geo+feat8: tau=0.8 F1=0.715  geo+feat12: tau=0.8 F1=0.714
+[test] rollout reference: manifold edges=0.943
+[test] rollout   radius_paper: AUC=0.608 AP=0.215 P=0.115 R=0.388 F1=0.146 exact=0.015 manifold=0.354
+[test] rollout   radius_tuned: AUC=0.608 AP=0.215 P=0.206 R=0.109 F1=0.062 exact=0.007 manifold=0.063
+[test] rollout          geo#0: AUC=0.630 AP=0.257 P=0.230 R=0.113 F1=0.114 exact=0.013 manifold=0.104
+[test] rollout        feat8#0: AUC=0.629 AP=0.246 P=0.182 R=0.238 F1=0.171 exact=0.016 manifold=0.235
+[test] rollout    geo+feat0#0: AUC=0.636 AP=0.268 P=0.251 R=0.106 F1=0.107 exact=0.015 manifold=0.095
+[test] rollout    geo+feat4#0: AUC=0.639 AP=0.284 P=0.286 R=0.091 F1=0.114 exact=0.016 manifold=0.092
+[test] rollout    geo+feat8#0: AUC=0.644 AP=0.288 P=0.287 R=0.100 F1=0.124 exact=0.017 manifold=0.109
+[test] rollout   geo+feat12#0: AUC=0.642 AP=0.283 P=0.271 R=0.101 F1=0.126 exact=0.017 manifold=0.107
+[val] rollout_consistent: radius=0.00141 (F1 0.681)  geo: tau=0.8 F1=0.716  feat8: tau=0.8 F1=0.599  geo+feat0: tau=0.8 F1=0.713  geo+feat4: tau=0.8 F1=0.719  geo+feat8: tau=0.8 F1=0.726  geo+feat12: tau=0.7 F1=0.727
+[test] rollout_consistent reference: manifold edges=0.943
+[test] rollout_consistent   radius_paper: AUC=0.609 AP=0.221 P=0.119 R=0.393 F1=0.149 exact=0.015 manifold=0.343
+[test] rollout_consistent   radius_tuned: AUC=0.609 AP=0.221 P=0.230 R=0.111 F1=0.064 exact=0.008 manifold=0.069
+[test] rollout_consistent          geo#0: AUC=0.631 AP=0.265 P=0.237 R=0.115 F1=0.116 exact=0.013 manifold=0.102
+[test] rollout_consistent        feat8#0: AUC=0.632 AP=0.256 P=0.185 R=0.250 F1=0.173 exact=0.016 manifold=0.215
+[test] rollout_consistent    geo+feat0#0: AUC=0.637 AP=0.276 P=0.257 R=0.112 F1=0.112 exact=0.016 manifold=0.101
+[test] rollout_consistent    geo+feat4#0: AUC=0.640 AP=0.293 P=0.297 R=0.093 F1=0.117 exact=0.016 manifold=0.092
+[test] rollout_consistent    geo+feat8#0: AUC=0.645 AP=0.297 P=0.299 R=0.102 F1=0.127 exact=0.017 manifold=0.107
+[test] rollout_consistent   geo+feat12#0: AUC=0.643 AP=0.290 P=0.252 R=0.127 F1=0.149 exact=0.019 manifold=0.135
+[gen] none s=1 seed 0 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.757  radius_tuned=0.393  radius_0.002=0.559  geo#0=0.541  feat8#0=0.435  geo+feat0#0=0.482  geo+feat4#0=0.504  geo+feat8#0=0.524  geo+feat12#0=0.519
+[gen] none s=1 seed 1 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.745  radius_tuned=0.328  radius_0.002=0.504  geo#0=0.496  feat8#0=0.406  geo+feat0#0=0.438  geo+feat4#0=0.461  geo+feat8#0=0.488  geo+feat12#0=0.480
+[gen] none s=1 seed 2 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.757  radius_tuned=0.363  radius_0.002=0.518  geo#0=0.491  feat8#0=0.380  geo+feat0#0=0.459  geo+feat4#0=0.433  geo+feat8#0=0.452  geo+feat12#0=0.454
+[gen] none s=1 seed 3 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.723  radius_tuned=0.306  radius_0.002=0.457  geo#0=0.479  feat8#0=0.435  geo+feat0#0=0.425  geo+feat4#0=0.474  geo+feat8#0=0.506  geo+feat12#0=0.494
+[gen] none s=1 seed 4 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.750  radius_tuned=0.342  radius_0.002=0.501  geo#0=0.514  feat8#0=0.397  geo+feat0#0=0.478  geo+feat4#0=0.496  geo+feat8#0=0.518  geo+feat12#0=0.513
+[gen] consistent s=0.5 seed 0 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.765  radius_tuned=0.500  radius_0.002=0.625  geo#0=0.583  feat8#0=0.415  geo+feat0#0=0.553  geo+feat4#0=0.542  geo+feat8#0=0.556  geo+feat12#0=0.603
+[gen] consistent s=0.5 seed 1 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.748  radius_tuned=0.418  radius_0.002=0.553  geo#0=0.523  feat8#0=0.398  geo+feat0#0=0.497  geo+feat4#0=0.495  geo+feat8#0=0.518  geo+feat12#0=0.563
+[gen] consistent s=0.5 seed 2 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.746  radius_tuned=0.445  radius_0.002=0.563  geo#0=0.505  feat8#0=0.370  geo+feat0#0=0.493  geo+feat4#0=0.456  geo+feat8#0=0.468  geo+feat12#0=0.524
+[gen] consistent s=0.5 seed 3 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.735  radius_tuned=0.431  radius_0.002=0.571  geo#0=0.552  feat8#0=0.440  geo+feat0#0=0.510  geo+feat4#0=0.537  geo+feat8#0=0.560  geo+feat12#0=0.600
+[gen] consistent s=0.5 seed 4 (max diff vs exp5 5.960464477539063e-08): manifold edges  radius_paper=0.769  radius_tuned=0.438  radius_0.002=0.580  geo#0=0.551  feat8#0=0.385  geo+feat0#0=0.538  geo+feat4#0=0.529  geo+feat8#0=0.543  geo+feat12#0=0.581
+done in 2351s

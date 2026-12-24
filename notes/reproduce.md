@@ -1,6 +1,6 @@
 # How to rerun things
 
-There are two parts. Tables, figures and analytic numbers rebuild on a CPU in a few seconds from the raw results in `results/raw/`. The GPU diagnostics need a MeshFlow checkout, the released bench checkpoint and the bench test split. Nothing is trained.
+There are two parts. Tables, figures and analytic numbers rebuild on a CPU in a few seconds from the raw results in `results/raw/`. The GPU diagnostics need a MeshFlow checkout, the released bench checkpoint and the bench data. The model is never trained; Experiment J trains small heads on top of it.
 
 ## Tables, figures, checks (CPU)
 
@@ -124,7 +124,7 @@ Not recorded: checkpoint checksum and training step, mesh identifiers (taken fro
 
 Both B2 steps and the E step are larger than the proximity threshold, so those probes are finite perturbations and not derivatives. Against a 2.0-wide box, which is what the released dataset code implies, the radius would be 0.0075 instead of 0.0079. I kept 0.0079 because the archived runs used it (details in [paper_vs_code.md](paper_vs_code.md)).
 
-## Experiments F, G, H, I
+## Experiments F, G, H, I, J
 
 These were run later, in an unmodified upstream checkout at `cd7b47d` with the corresponding script copied to `tools/`. Environment: Python 3.12, PyTorch 2.12.1+cu130, NVIDIA GeForce RTX 4080 Laptop GPU, no FlashAttention (SDPA fallback). Checkpoint and data as above.
 
@@ -136,10 +136,14 @@ F uses [`diagnostics/exp2_fourier_ablation.py`](../diagnostics/exp2_fourier_abla
 | H (interpretability) | `python tools/exp4_interpretability.py --parts ATT,KNOCK,LENS,PROBE --pause 40` | 56 meshes, seed 0, FP32; probes fitted on 42 meshes, scored on 14 | `results/raw/exp4_interpretability.json` (written by the script as `exp4_ATTKNOCKLENSPROBE.json`), `log_exp4.txt` | 321 s |
 | I, generation | `python tools/exp5_sampler_benchmark.py gen --seeds 0,1,2,3,4 --pause 25` | 5 seeds × 21 (sampler, updates) settings × 2 guidance scales, 56 shapes each, BF16; noise from a CPU generator seeded by (seed, shape index) | `log_exp5_gen.txt`; the soups (175 MB) are not archived | 6819 s, pauses included |
 | I, evaluation | `python tools/exp5_sampler_benchmark.py eval` | upstream `tools/point_evaluation.py` functions, 2048 points per shape; welding statistics on CPU | `results/raw/exp5_benchmark.json`, `log_exp5_eval.txt` | about 22 min |
+| J, head | `python tools/exp6_connectivity_head.py --pause 20` | heads trained on 449 training meshes (2000 steps, 3 seeds) and on 4 folds of the test meshes (800 steps); scored on 56 test meshes × 3 noise draws; generation with 5 seeds, BF16 | `results/raw/exp6_connectivity_head.json`, `log_exp6.txt` | 1259 s training + 3728 s for the rest |
+| J, nearest training mesh | `python tools/exp6_nearest_training_mesh.py` | 2048 points per shape, CPU; uses the soups of I | `results/raw/exp6_nearest_training_mesh.json`, `log_exp6_nearest_training_mesh.txt` | not timed (the machine slept during the run) |
 
 `--pause` only inserts idle time between settings. The unshifted and label-only rows of G repeat Experiment D on this hardware (median 0.00083 and 0.01207 at guidance 1, against 0.00078 and 0.0123 in the archived runs). The intact-model rows of H reproduce Experiment A at $t = 0.5, 0.8, 0.95$ with a single seed.
 
 I ran the evaluation of I twice on the same generated shapes. The first run is kept as `results/raw/exp5_benchmark_first_eval.json` (without per-shape values) and the second is the one used everywhere. Proximity and welding statistics are identical in both. The distribution metrics differ because upstream's surface sampler draws its points from an unseeded generator: 1.4 points of 1-NNA on average per run, at most 6.3 (table `exp_I_evaluation_resampling.csv`). A rerun on the same soups reproduces the welding and proximity columns exactly and the distribution metrics up to that noise. The soups themselves depend on GPU arithmetic in BF16.
+
+J was run in two goes. The first run trained the heads and scored them with thresholds chosen on training-split meshes only; its output is kept as `results/raw/exp6_connectivity_head_first_run.json` and `log_exp6_first_run.txt` (the training log is there). The second run reloaded those heads with `--reuse`, added the cross-fitted and cross-validated protocols and the train/test comparison, and is the one used everywhere. The generated-sample statistics with training-split thresholds are read from the first run. The trained head weights are not archived.
 
 ## What I did not rerun
 

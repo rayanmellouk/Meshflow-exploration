@@ -909,6 +909,71 @@ def fig_sampler_benchmark() -> None:
     _save(fig, "sampler_benchmark")
 
 
+def fig_connectivity_head() -> None:
+    """Experiment J: train/test gap of the frozen model, nearest training mesh, and welding scores."""
+    fig, (ax, bx, cx) = _figure(ncols=3, height=5.2, wspace=0.36)
+    _header(
+        fig,
+        "The model reproduces its training meshes; a learned welding head adds little",
+        f"Experiment J · released checkpoint, frozen. Left and right: sampler brought to its end from a noised "
+        f"reference mesh, {N_MESHES} test meshes × 3 noise draws\nand 50 training-split meshes × 2. "
+        "Middle: Chamfer distance (2048 points) to the nearest of the 499 training meshes.",
+    )
+    conds = (("last_step", "last step\nonly"), ("rollout_from_0.5", "from t = 0.5"),
+             ("rollout_from_0.5_consistent_s0.5", "from t = 0.5,\nconsistent grid"))
+    w = 0.36
+    for k, (split, col, label) in enumerate((("train_split_heldout", BLUE, "training-split meshes"),
+                                             ("test", ORANGE, "test meshes"))):
+        vals = [results.j_regime_lookup(c, split)["copy_gap_median"] for c, _ in conds]
+        xs = [i + (k - 0.5) * w for i in range(len(conds))]
+        ax.bar(xs, vals, width=w, color=col, label=label)
+        for x, v in zip(xs, vals):
+            ax.text(x, v * 1.12, f"{v:.4f}" if v < 0.01 else f"{v:.3f}", ha="center", va="bottom", fontsize=7.6,
+                    color=INK2)
+    ax.axhline(THRESHOLD, color=INK2, lw=1, ls=(0, (4, 3)), label="paper's merge radius")
+    ax.set_yscale("log")
+    ax.set_ylim(3e-4, 0.4)
+    ax.set_xticks(range(len(conds)))
+    ax.set_xticklabels([lab for _, lab in conds], fontsize=8.4)
+    ax.set_ylabel("median distance between copies (box units)")
+    ax.set_title("Copy gap at the end of sampling")
+    ax.legend(loc="upper left", fontsize=8.2)
+
+    vals = results.j_nearest_values()
+    bins = np.linspace(0.004, 0.05, 36)
+    for name, col, label, fill in (("train_self_resampled", NEUTRAL, "training mesh vs itself, resampled", True),
+                                   ("generated_none", BLUE, "generated (5 × 56)", False),
+                                   ("test", ORANGE, "test meshes", False),
+                                   ("train_leave_one_out", INK2, "training meshes, leave-one-out", False)):
+        bx.hist(np.clip(vals[name], bins[0], bins[-1]), bins=bins, density=True, histtype="stepfilled" if fill else "step",
+                color=GRID if fill else col, edgecolor=NEUTRAL if fill else col, lw=1.6, label=label)
+    bx.set_xlabel("Chamfer distance to nearest training mesh")
+    bx.set_ylabel("density")
+    bx.set_yticks([])
+    bx.set_ylim(0, bx.get_ylim()[1] * 1.45)
+    bx.set_title("Generated shapes vs the training set")
+    bx.legend(loc="upper right", fontsize=7.8)
+
+    T = results.j_test_lookup
+    methods = (("fixed", "radius_paper", NEUTRAL, "paper's radius"), ("crossfit", "radius_tuned", INK2, "best radius"),
+               ("crossfit", "geo", AQUA, "head, geometry only"), ("crossfit", "geo+feat8", BLUE, "+ block 8 features"),
+               ("crossfit", "geo+feat12", VIOLET, "+ block 12 features"))
+    w = 0.16
+    for k, (protocol, method, col, label) in enumerate(methods):
+        rows = [T(c, protocol, method) for c, _ in conds[:2]]
+        xs = [i + (k - 2) * w for i in range(2)]
+        cx.bar(xs, [r["f1_mean"] for r in rows], width=w, color=col, label=label,
+               yerr=[r["f1_std"] or 0.0 for r in rows], error_kw=dict(elinewidth=1, capsize=2, ecolor=INK))
+    cx.set_xticks(range(2))
+    cx.set_xticklabels(["last step only", "from t = 0.5"], fontsize=8.6)
+    cx.set_ylim(0, 0.8)
+    cx.set_ylabel("pair F1 of the welded vertices (1 = reference)")
+    cx.set_title("Welding on test meshes")
+    cx.legend(loc="upper right", fontsize=7.8)
+    fig.subplots_adjust(bottom=0.14)
+    _save(fig, "connectivity_head")
+
+
 FIGURES: dict[str, Callable[[], None]] = {
     "shift_effect": fig_shift_effect,
     "contraction_vs_time": fig_contraction_vs_time,
@@ -924,6 +989,7 @@ FIGURES: dict[str, Callable[[], None]] = {
     "consistent_shift": fig_consistent_shift,
     "interpretability": fig_interpretability,
     "sampler_benchmark": fig_sampler_benchmark,
+    "connectivity_head": fig_connectivity_head,
 }
 
 
